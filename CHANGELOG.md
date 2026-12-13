@@ -11,6 +11,16 @@ what survives into the release feed; the panel looks for `edgemail:security`
 in it. The dot beside Advanced turns red and the panel calls it a security
 update. Use it sparingly: an advisory is the reason someone updates on a Sunday.
 
+## [1.0.1] - 2026-12-13
+
+### Reader reliability
+
+- Invalidate pre-1.0.1 app-shell and offline-data caches so old API snapshots cannot survive an upgrade.
+- Normalize conversation details at the API boundary, filling missing notes, participants, labels, attachments and optional metadata from older cached responses.
+- Guard thread notes, assignment members and spam-signal reasons against malformed legacy data.
+- Show a retry action and log route render failures instead of leaving users on a dead error page.
+- Fix the split-view control comparing a stable value with a translated label.
+
 ## [1.0.0] - 2026-12-13
 
 <a name="edgemail:security"></a>
