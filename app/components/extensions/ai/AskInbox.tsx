@@ -202,8 +202,8 @@ function ToolActivity({ part, mailboxId, onNavigate }: { part: ToolPart; mailbox
 				>
 					{done ? <Search className="size-3.5" aria-hidden /> : <Loader2 className="size-3.5 animate-spin" aria-hidden />}
 					<span>
-						{t("Searched")}<span className="font-mono">{query}</span>
-						{output && (output.error ? ` · ${output.error}` : t(" · {count} results", { count: output.results.length }))}
+						{t("Searched")} <span className="font-mono">{query}</span>
+						{output && (output.error ? ` · ${output.error}` : output.results.length === 1 ? t(" · {count} result", { count: output.results.length }) : t(" · {count} results", { count: output.results.length }))}
 					</span>
 				</button>
 				{expanded && output && (
