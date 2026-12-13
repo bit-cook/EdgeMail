@@ -11,9 +11,10 @@
 const sw = /** @type {ServiceWorkerGlobalScope} */ (/** @type {unknown} */ (self));
 
 /** App code and pages. Fingerprinted assets never change, so old ones are only trimmed. */
-const SHELL = "cfw-shell-v1";
+// v2 drops pre-normalization app shells and API snapshots on activation.
+const SHELL = "cfw-shell-v2";
 /** API responses saved for offline reading. */
-const DATA = "cfw-data-v1";
+const DATA = "cfw-data-v2";
 /** Small settings shared with the page. */
 const META = "cfw-meta";
 const KNOWN = [SHELL, DATA, META];
