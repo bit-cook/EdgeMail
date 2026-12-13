@@ -1,0 +1,16 @@
+{
+	"name": "EdgeMail",
+	"short_name": "EdgeMail",
+	"description": "EdgeMail — 安全、简洁的网页邮箱。",
+	"id": "/",
+	"start_url": "/",
+	"scope": "/",
+	"display": "standalone",
+	"background_color": "#f6f8fc",
+	"theme_color": "#f6f8fc",
+	"icons": [
+		{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+		{ "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+		{ "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+	]
+}

@@ -1,0 +1,33 @@
+.DS_Store
+.env
+/node_modules/
+*.tsbuildinfo
+
+# React Router
+/.react-router/
+/build/
+
+# Cloudflare
+.mf
+.wrangler
+.dev.vars*
+worker-configuration.d.ts
+
+!.dev.vars.example
+!.env.example
+
+# Playwright
+/test-results/
+/playwright-report/
+
+# Coverage
+/coverage/
+
+# AI
+.agents
+skills-lock.json
+
+# Local workspace data and secrets
+.workbuddy/
+.edgemail-secrets/
+*.local

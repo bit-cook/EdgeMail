@@ -1,0 +1,19 @@
+# Pre-approve build scripts for the packages C3 itself installs that need
+# them: `workerd` downloads the platform binary and `esbuild` downloads/
+# builds native bindings. Without these, pnpm 11+ aborts the install with
+# ERR_PNPM_IGNORED_BUILDS.
+allowBuilds:
+  esbuild: true
+  workerd: true
+  # Pulled in by `agents` (via mimetext → @babel/runtime-corejs3). Its install script only
+  # prints a funding message, so it's denied rather than run.
+  core-js-pure: false
+
+# Pin vulnerable transitive versions forward; see `pnpm audit`.
+overrides:
+  cross-spawn: 7.1.2
+  ws: 8.23.1
+
+minimumReleaseAgeExclude:
+  - '@shadcn/registry@0.3.1'
+  - shadcn@4.24.1

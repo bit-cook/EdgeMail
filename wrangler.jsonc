@@ -1,0 +1,90 @@
+/**
+ * EdgeMail — self-hosted, Gmail-style webmail on Cloudflare Workers.
+ * https://developers.cloudflare.com/workers/wrangler/configuration/
+ */
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "edgemail",
+	"compatibility_date": "2026-10-23",
+	"main": "./workers/app.ts",
+	"observability": { "enabled": true },
+	"upload_source_maps": true,
+	// Lets Advanced → Update say when this build was deployed.
+	"version_metadata": { "binding": "CF_VERSION_METADATA" },
+	// The production domain is Cloudflare deployment state, not repository state.
+	"workers_dev": false,
+	"preview_urls": false,
+
+	// The Worker wakes once an hour and takes the day's snapshots only in the
+	// hour chosen in Advanced → Backups (03:00 UTC by default). The registry alarm
+	// writes them one at a time.
+	"triggers": { "crons": ["0 * * * *"] },
+
+	// Cloudflare Email Service delivery events (delivered, bounced, complained…)
+	// are published to this queue by an event subscription on each sending domain.
+	// The operator creates the queue and the dead-letter queue; see docs/deploying.md.
+	"queues": {
+		"consumers": [
+			{
+				"queue": "edgemail-email-events",
+				"max_batch_size": 20,
+				"max_retries": 5,
+				"dead_letter_queue": "edgemail-email-events-dlq"
+			}
+		]
+	},
+
+	"vars": {
+		// "access" (production) or "dev" (local only). `pnpm dev` switches to "dev" automatically.
+		"AUTH_MODE": "access",
+		// Admins can see which release this is and whether a newer one exists. The check asks
+		// GitHub for the latest release, the only outbound request the app makes for itself.
+		// Set to "off" to disable it and make no request at all.
+		"UPDATE_CHECK": "on"
+	},
+	// Set as secrets (`wrangler secret put`, or the prompts of the Deploy button; see .dev.vars.example):
+	//   ACCESS_TEAM_DOMAIN  your Access team domain, e.g. https://myteam.cloudflareaccess.com
+	//   ACCESS_AUD          the Application Audience (AUD) tag of the Access application
+	//   ADMIN_EMAILS        comma-separated emails allowed to manage domains, mailboxes and members
+	//   ENCRYPTION_KEY      any long random string; encrypts users' AI provider keys
+	//   TRACKING_SECRET     signs Open Tracking pixels and Click Tracking links; TRACK_BY_DEFAULT_DOMAINS starts it on
+	//                       for new messages from those domains (apex and subdomains)
+	// Optional: REPLY_WEBHOOK_URL and REPLY_WEBHOOK_SECRET (see .dev.vars.example) forward
+	// plus-addressed replies to your own service. MCP_TOKEN (with MCP_USER_EMAIL) is the legacy
+	// shared token for /mcp; API tokens created in the app are preferred (see docs/mcp.md).
+	// IMPORT_TOKEN (32+ random characters) enables the one-off agentic-inbox import endpoint;
+	// delete it after migrating.
+
+	// Per-location request budgets (approximate; see docs/deploying.md "Limits").
+	"ratelimits": [
+		// Every signed-in API request, per user.
+		{ "name": "API_LIMITER", "namespace_id": "41001", "simple": { "limit": 600, "period": 60 } },
+		// Sends, attachment uploads and exports, per user.
+		{ "name": "HEAVY_LIMITER", "namespace_id": "41002", "simple": { "limit": 30, "period": 60 } },
+		// AI Assistant requests (summaries, drafts, rewrites, chat), per user.
+		{ "name": "AI_LIMITER", "namespace_id": "41003", "simple": { "limit": 20, "period": 60 } },
+		// Public Open Tracking pixel and Click Tracking redirect fetches, per IP.
+		{ "name": "TRACK_LIMITER", "namespace_id": "41004", "simple": { "limit": 120, "period": 60 } }
+	],
+
+	"durable_objects": {
+		"bindings": [
+			// Singleton: domains, mailboxes and who may access them.
+			{ "name": "REGISTRY", "class_name": "RegistryDO" },
+			// One instance per mailbox: messages, threads, labels.
+			{ "name": "MAILBOX", "class_name": "MailboxDO" }
+		]
+	},
+	"migrations": [{ "tag": "v1", "new_sqlite_classes": ["RegistryDO", "MailboxDO"] }],
+
+	// Raw .eml files, large HTML bodies and attachments.
+	"r2_buckets": [{ "binding": "BUCKET", "bucket_name": "edgemail" }],
+
+	// Outbound mail via Cloudflare Email Service. Local dev simulates sends (no real mail);
+	// add "remote": true to send real mail from `pnpm dev`.
+	"send_email": [{ "name": "EMAIL" }],
+
+	// Workers AI, one of the AI Assistant's providers. Billed to this Cloudflare account, unlike
+	// the other providers, where each user brings their own API key. Always remote, even in dev.
+	"ai": { "binding": "AI" }
+}
