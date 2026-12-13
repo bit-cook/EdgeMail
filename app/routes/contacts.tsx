@@ -140,7 +140,7 @@ export default function ContactsRoute() {
 					</TabsList>
 					{tab === "saved" && !readOnly && selectedContacts.length > 0 && (
 						<Button variant="ghost" size="sm" className="ml-auto" onClick={() => setDeleting(selectedContacts)}>
-							<Trash2 aria-hidden /> {t("Delete")}{selectedContacts.length}
+							<Trash2 aria-hidden /> {t("Delete")} {selectedContacts.length}
 						</Button>
 					)}
 					{tab === "groups" && !readOnly && (
