@@ -23,7 +23,7 @@ import {
 import { toast } from "sonner";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
-import type { Label, MessageDetail, ThreadDetail } from "../../../shared/api";
+import type { Label, MessageDetail } from "../../../shared/api";
 import { Avatar, AvatarFallback } from "~/components/ui/avatar";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
@@ -70,6 +70,7 @@ import { useReadyExtensions } from "~/lib/extensions";
 import { useMailboxContext } from "~/lib/mailbox-context";
 import { ContactDialog } from "~/components/contacts/ContactDialog";
 import { useContactFor } from "~/lib/address-book";
+import { normalizeThreadDetail } from "../../../shared/thread-detail";
 
 interface ThreadViewProps {
 	mailboxId: string;
@@ -114,8 +115,9 @@ export function ThreadView({ mailboxId, mailboxAddress, threadId, backHref, curr
 		if (!beforeCursor || loadingEarlier) return;
 		setLoadingEarlier(true);
 		try {
-			const page = await apiFetch<ThreadDetail>(
-				`/mailboxes/${mailboxId}/threads/${threadId}?before=${encodeURIComponent(beforeCursor)}`,
+			const page = normalizeThreadDetail(
+				await apiFetch<unknown>(`/mailboxes/${mailboxId}/threads/${threadId}?before=${encodeURIComponent(beforeCursor)}`),
+				threadId,
 			);
 			setOlder((previous) => {
 				const seen = new Set(previous.map((m) => m.id));
@@ -260,7 +262,7 @@ export function ThreadView({ mailboxId, mailboxAddress, threadId, backHref, curr
 					/>
 				)}
 				{/* In split view the list's toolbar carries this control. */}
-				{split === t("none") && (
+				{split === "none" && (
 					<div className="ml-auto">
 						<SplitViewMenu />
 					</div>
@@ -656,7 +658,7 @@ function SpamNotice({ message, readOnly, onBlock }: { message: MessageDetail; re
 	// Older messages predate spam signals: fall back to the stored authentication verdict.
 	const authFailed = signals?.authentication || message.authResults?.dmarc === "fail";
 	if (!signals?.blocked && !authFailed) return null;
-	const reasons = signals?.reasons.filter((r) => r !== "You blocked this sender") ?? [];
+	const reasons = Array.isArray(signals?.reasons) ? signals.reasons.filter((r) => r !== "You blocked this sender") : [];
 	return (
 		<div className="mt-3 flex flex-wrap items-start gap-3 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
 			<ShieldAlert className="mt-0.5 size-4 shrink-0" aria-hidden />

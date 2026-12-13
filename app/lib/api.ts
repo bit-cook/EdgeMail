@@ -2,10 +2,11 @@ import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-quer
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
-import type { ApiError, ApprovalCount, Label, MailboxEvent, Me, Member, ThreadDetail, ThreadPage, UpdateInfo } from "../../shared/api";
+import type { ApiError, ApprovalCount, Label, MailboxEvent, Me, Member, ThreadPage, UpdateInfo } from "../../shared/api";
 import { noteResponseSource } from "./connection";
 import { translate } from "./i18n";
 import { API_REDIRECT, handleExpiredSession, isSessionExpired } from "./session";
+import { normalizeThreadDetail } from "../../shared/thread-detail";
 
 export class ApiRequestError extends Error {
 	constructor(
@@ -120,7 +121,7 @@ export function useThreads(mailboxId: string, labelId: string | null, query?: st
 export function useThread(mailboxId: string, threadId: string) {
 	return useQuery({
 		queryKey: queryKeys.thread(mailboxId, threadId),
-		queryFn: () => apiFetch<ThreadDetail>(`/mailboxes/${mailboxId}/threads/${threadId}`),
+		queryFn: async () => normalizeThreadDetail(await apiFetch<unknown>(`/mailboxes/${mailboxId}/threads/${threadId}`), threadId),
 	});
 }
 

@@ -342,7 +342,7 @@ export function ThreadList({ mailboxId, mailboxAddress, folderSegment, labelId, 
 						? t("{count} selected", { count: folderTotal })
 						: selectedThreads.length > 0
 							? t("{count} selected", { count: selectedThreads.length })
-							: threads.length > 0 && t("1–{count}{more}", { count: threads.length, more: query.hasNextPage ? t("of many") : "" })}
+							: threads.length > 0 && t("1–{count}{more}", { count: threads.length, more: query.hasNextPage ? t(" of many") : "" })}
 				</span>
 				<SplitViewMenu />
 			</div>

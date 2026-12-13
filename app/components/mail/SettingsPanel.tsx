@@ -742,7 +742,7 @@ function StorageSection({ mailboxId }: { mailboxId: string }) {
 			{usage.data ? (
 				<>
 					<p className="text-sm text-muted-foreground">
-						{t("{messages} messages, {messageSize} of {messageLimit} soft R2 budget. Index and metadata: {databaseSize} of {databaseLimit}.", {
+						{t(usage.data.messages === 1 ? "{messages} message, {messageSize} of {messageLimit} soft R2 budget. Index and metadata: {databaseSize} of {databaseLimit}." : "{messages} messages, {messageSize} of {messageLimit} soft R2 budget. Index and metadata: {databaseSize} of {databaseLimit}.", {
 							messages: usage.data.messages.toLocaleString(),
 							messageSize: formatBytes(usage.data.messageBytes),
 							messageLimit: formatBytes(usage.data.messageLimitBytes),
@@ -1015,7 +1015,7 @@ function FiltersPanel({ mailboxId, labels, initialQuery }: { mailboxId: string; 
 				body: JSON.stringify({ query: query.trim(), actions, applyToExisting }),
 			}),
 		onSuccess: ({ applied }) => {
-			toast(applyToExisting ? t("Filter created and applied to {count} conversations.", { count: applied }) : t("Filter created."));
+			toast(applyToExisting ? t(applied === 1 ? "Filter created and applied to {count} conversation." : "Filter created and applied to {count} conversations.", { count: applied }) : t("Filter created."));
 			setQuery("");
 			setActions(NO_ACTIONS);
 			setApplyToExisting(false);
@@ -1181,7 +1181,11 @@ function FiltersPanel({ mailboxId, labels, initialQuery }: { mailboxId: string; 
 					<p className="text-xs text-muted-foreground">{t("Uses the same syntax as search. Applies to new mail as it arrives.")}</p>
 					{tested && (
 						<p className="text-xs text-muted-foreground" role="status">
-							{tested.truncated ? t("Matches {count}+ conversations", { count: tested.conversations }) : t("Matches {count} conversations", { count: tested.conversations })}
+							{tested.truncated
+								? t("Matches {count}+ conversations", { count: tested.conversations })
+								: tested.conversations === 1
+									? t("Matches {count} conversation", { count: tested.conversations })
+									: t("Matches {count} conversations", { count: tested.conversations })}
 							{tested.subjects.length > 0 && t(": {subjects}", { subjects: tested.subjects.join(" · ") })}
 						</p>
 					)}
