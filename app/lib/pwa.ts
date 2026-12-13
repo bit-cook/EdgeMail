@@ -7,9 +7,10 @@ import type { PushConfig, PushSubscriptionState, ThreadPage } from "../../shared
 import { apiFetch, apiUrl, PAGE_SIZE } from "./api";
 
 // Cache names and keys shared with public/sw.js.
-const SHELL_CACHE = "cfw-shell-v1";
+// v2 invalidates snapshots written before conversation fields were normalized.
+const SHELL_CACHE = "cfw-shell-v2";
 const SHELL_PAGE = "/__sw/shell";
-const DATA_CACHE = "cfw-data-v1";
+const DATA_CACHE = "cfw-data-v2";
 const META_CACHE = "cfw-meta";
 const OFFLINE_FLAG = "/__sw/offline";
 const PUSH_MAILBOXES = "/__sw/push-mailboxes";

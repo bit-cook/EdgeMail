@@ -107,7 +107,7 @@ function NoteBody({ body, mentions }: { body: string; mentions: string[] }) {
 export function ThreadNotes({
 	mailboxId,
 	threadId,
-	notes,
+	notes = [],
 	members,
 	me,
 	canModerate,

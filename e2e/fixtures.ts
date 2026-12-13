@@ -91,7 +91,17 @@ function isUnexpected(text: string): boolean {
 	return !expected.some((pattern) => pattern.test(text));
 }
 
-export const test = base.extend<{ mailbox: TestMailbox; consoleErrors: string[] }>({
+export const test = base.extend<{ mailbox: TestMailbox; consoleErrors: string[]; englishUi: void }>({
+	// The public product defaults to Chinese; the existing E2E selectors use English labels.
+	englishUi: [
+		async ({ page }, use) => {
+			await page.addInitScript(() => {
+				if (location.hostname === "localhost") localStorage.setItem("edgemail:language", "en");
+			});
+			await use();
+		},
+		{ auto: true },
+	],
 	mailbox: async ({ request, page }, use) => {
 		const me = await (await request.get("/api/me")).json();
 		if (!me.isAdmin) throw new Error(`The dev user (${me.email}) must be in ADMIN_EMAILS to create test mailboxes`);
