@@ -937,7 +937,7 @@ function ComposeForm({ win, mailbox, initial }: { win: ComposeWindow; mailbox: M
 							))}
 							<DropdownMenuSeparator />
 							<DropdownMenuItem onSelect={() => setPicking(true)}>
-								<CalendarClock className="size-4" /> {t("Pick date &amp; time")}</DropdownMenuItem>
+								<CalendarClock className="size-4" /> {t("Pick date & time")}</DropdownMenuItem>
 							<DropdownMenuSeparator />
 							<DropdownMenuItem onSelect={() => void send(undefined, { archive: true })}>
 								<Archive className="size-4" /> {t("Send and archive")}</DropdownMenuItem>
