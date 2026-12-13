@@ -67,7 +67,7 @@ function assignable(members: Member[], me: string): Member[] {
 
 export function AssignmentMenu({
 	assignedTo,
-	members,
+	members = [],
 	me,
 	onAssign,
 	disabled = false,

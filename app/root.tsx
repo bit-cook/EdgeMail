@@ -4,7 +4,7 @@ import { isRouteErrorResponse, Link, Links, Meta, Outlet, Scripts, ScrollRestora
 
 import type { Route } from "./+types/root";
 import { Toaster } from "./components/ui/sonner";
-import { I18nProvider } from "./lib/i18n";
+import { I18nProvider, translate } from "./lib/i18n";
 import { useNonce } from "./lib/nonce";
 import { registerServiceWorker, useServiceWorkerNavigation } from "./lib/pwa";
 import { themeInitScript, useTheme } from "./lib/theme";
@@ -82,29 +82,31 @@ export default function App() {
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
-	let message = "Something went wrong";
-	let details = "An unexpected error occurred.";
+	let message = translate("Something went wrong");
+	let details = translate("An unexpected error occurred.");
 	let stack: string | undefined;
 
+	console.error("Route render failed", error);
 	if (isRouteErrorResponse(error)) {
-		message = error.status === 404 ? "Page not found" : "Error";
-		details = error.status === 404 ? "The requested page could not be found." : error.statusText || details;
+		message = error.status === 404 ? translate("Page not found") : translate("Error");
+		details = error.status === 404 ? translate("The requested page could not be found.") : error.statusText || details;
 	} else if (import.meta.env.DEV && error instanceof Error) {
 		details = error.message;
 		stack = error.stack;
 	}
 
 	return (
-		<main className="container mx-auto p-4 pt-16">
+		<main className="container mx-auto p-4 pt-16" role="alert">
 			<h1 className="text-xl font-medium">{message}</h1>
 			<p className="text-muted-foreground">{details}</p>
-			{isRouteErrorResponse(error) && error.status === 404 && (
-				<p className="mt-4">
-					<Link to="/" className="text-primary underline">
-						Back to mail
-					</Link>
-				</p>
-			)}
+			<div className="mt-4 flex gap-3 text-sm">
+				<button type="button" onClick={() => window.location.reload()} className="text-primary underline">
+					{translate("Retry")}
+				</button>
+				<Link to="/" className="text-primary underline">
+					{translate("Back to mail")}
+				</Link>
+			</div>
 			{stack && (
 				<pre className="w-full overflow-x-auto p-4 text-xs">
 					<code>{stack}</code>

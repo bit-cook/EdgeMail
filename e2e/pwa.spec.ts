@@ -2,7 +2,7 @@ import { deliver, expect, openMailbox, row, test, toast } from "./fixtures";
 
 test("the app is installable", async ({ page, request, mailbox }) => {
 	const manifest = await (await request.get("/manifest.webmanifest")).json();
-	expect(manifest).toMatchObject({ name: "Mail", display: "standalone", start_url: "/" });
+	expect(manifest).toMatchObject({ name: "EdgeMail", display: "standalone", start_url: "/" });
 	for (const icon of manifest.icons) expect((await request.get(icon.src)).ok(), icon.src).toBe(true);
 
 	await openMailbox(page, mailbox);
@@ -46,5 +46,5 @@ test("offline mail: read saved conversations without a connection", async ({ pag
 	await settings.getByRole("tab", { name: "This device" }).click();
 	await settings.getByRole("switch", { name: "Offline mail" }).click();
 	await expect(toast(page, /Offline mail is off/)).toBeVisible();
-	expect(await page.evaluate(async () => (await caches.keys()).includes("cfw-data-v1"))).toBe(false);
+	expect(await page.evaluate(async () => (await caches.keys()).includes("cfw-data-v2"))).toBe(false);
 });
