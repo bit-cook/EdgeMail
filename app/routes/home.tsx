@@ -1,7 +1,8 @@
-import { Mail } from "lucide-react";
+import { AlertCircle, Cloud, LoaderCircle, LockKeyhole, Mail, ShieldCheck } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, Navigate } from "react-router";
 import type { Me } from "../../shared/api";
+import { AuthShell } from "~/components/auth/auth-shell";
 import { Button } from "~/components/ui/button";
 import { apiUrl, lastMailbox } from "~/lib/api";
 import { useI18n } from "~/lib/i18n";
@@ -48,22 +49,20 @@ export default function Home() {
 	if (me?.isAdmin) return <Navigate to="/admin" replace />;
 
 	return (
-		<main className="flex min-h-svh flex-col items-center justify-center gap-5 bg-mail-canvas p-6 text-center">
-			<div className="flex flex-col items-center gap-2">
-				<Mail className="size-11 text-primary" aria-hidden />
-				<h1 className="text-3xl font-semibold tracking-tight">EdgeMail</h1>
-				<p className="text-sm text-muted-foreground">{t("A secure, simple webmail experience.")}</p>
-			</div>
+		<AuthShell icon={<Mail className="size-7" aria-hidden />} title="EdgeMail" description={t("A secure, simple webmail experience.")}>
 			{checking ? (
-				<p className="text-muted-foreground">{t("Loading your mail…")}</p>
+				<div className="flex flex-col items-center gap-3 py-6 text-muted-foreground" role="status">
+					<LoaderCircle className="size-5 animate-spin text-primary" aria-hidden />
+					<p className="text-sm">{t("Loading your mail…")}</p>
+				</div>
 			) : me ? (
-				<div className="max-w-md space-y-2">
-					<p className="font-medium">{t("Signed in as {email}", { email: me.email })}</p>
-					<p className="text-muted-foreground text-sm">
+				<div className="rounded-2xl border border-border/70 bg-muted/40 p-5 text-center">
+					<p className="font-medium text-foreground">{t("Signed in as {email}", { email: me.email })}</p>
+					<p className="mt-2 text-sm leading-6 text-muted-foreground">
 						{me.isAdmin ? (
 							<>
 								{t("There are no mailboxes yet.")}{" "}
-								<Link to="/admin" className="text-primary underline">
+								<Link to="/admin" className="font-medium text-primary underline underline-offset-4">
 									{t("Add a domain and a mailbox")}
 								</Link>
 								.
@@ -74,22 +73,40 @@ export default function Home() {
 					</p>
 				</div>
 			) : failed ? (
-				<div className="max-w-md space-y-3">
-					<p className="text-sm text-destructive">{t("Couldn't check your sign-in. Please try again.")}</p>
-					<Button variant="outline" onClick={() => window.location.reload()}>{t("Retry")}</Button>
+				<div className="rounded-2xl border border-destructive/20 bg-destructive/5 p-5 text-center">
+					<AlertCircle className="mx-auto mb-2 size-5 text-destructive" aria-hidden />
+					<p className="text-sm leading-6 text-destructive">{t("Couldn't check your sign-in. Please try again.")}</p>
+					<Button variant="outline" className="mt-4 h-10 rounded-xl px-5" onClick={() => window.location.reload()}>
+						{t("Retry")}
+					</Button>
 				</div>
 			) : (
-				<div className="flex max-w-md flex-col items-center gap-3">
-					<p className="text-sm text-muted-foreground">{t("Log in with your email and password, or use Cloudflare Access.")}</p>
-					<Button asChild size="lg" className="rounded-full px-6">
-						<Link to="/login">{t("Log in with email")}</Link>
-					</Button>
-					<Button variant="outline" asChild className="rounded-full px-6">
-						<a href="/access/login">{t("Log in with Cloudflare Access")}</a>
-					</Button>
-					<p className="text-xs text-muted-foreground">{t("Protected by encrypted session cookies")}</p>
-				</div>
+				<>
+					<p className="mb-6 text-center text-sm leading-6 text-muted-foreground sm:text-base">
+						{t("Log in with your email and password, or use Cloudflare Access.")}
+					</p>
+					<div className="grid gap-3">
+						<Button asChild size="lg" className="h-12 w-full rounded-xl text-base shadow-lg shadow-primary/15 transition hover:bg-primary/90 hover:shadow-primary/25">
+							<Link to="/login">
+								<LockKeyhole className="size-4" aria-hidden /> {t("Log in with email")}
+							</Link>
+						</Button>
+						<Button
+							variant="outline"
+							asChild
+							size="lg"
+							className="h-12 w-full rounded-xl border-border bg-mail-surface text-base text-foreground shadow-sm transition hover:bg-muted"
+						>
+							<a href="/access/login">
+								<Cloud className="size-4" aria-hidden /> {t("Log in with Cloudflare Access")}
+							</a>
+						</Button>
+					</div>
+					<p className="mt-6 flex items-center justify-center gap-1.5 text-center text-xs leading-5 text-muted-foreground sm:text-sm">
+						<ShieldCheck className="size-4 shrink-0 text-primary/70" aria-hidden /> {t("Protected by encrypted session cookies")}
+					</p>
+				</>
 			)}
-		</main>
+		</AuthShell>
 	);
 }

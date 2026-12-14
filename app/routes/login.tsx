@@ -1,6 +1,7 @@
-import { ArrowLeft, Eye, EyeOff, LockKeyhole, Mail } from "lucide-react";
+import { ArrowLeft, Cloud, Eye, EyeOff, LockKeyhole, Mail, ShieldCheck } from "lucide-react";
 import { useState } from "react";
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router";
+import { AuthShell } from "~/components/auth/auth-shell";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
@@ -46,58 +47,79 @@ export default function LoginPage() {
 	};
 
 	return (
-		<main className="flex min-h-svh items-center justify-center bg-mail-canvas p-6">
-			<div className="w-full max-w-sm rounded-2xl bg-mail-surface p-6 shadow-xs">
-				<div className="mb-6 flex flex-col items-center gap-2 text-center">
-					<Mail className="size-10 text-primary" aria-hidden />
-					<h1 className="text-2xl font-semibold tracking-tight">{t("Log in to EdgeMail")}</h1>
-					<p className="text-sm text-muted-foreground">{t("Use the email account and password provided by your administrator.")}</p>
+		<AuthShell
+			icon={<Mail className="size-7" aria-hidden />}
+			title={t("Log in to EdgeMail")}
+			description={t("Use the email account and password provided by your administrator.")}
+		>
+			<form className="grid gap-5" onSubmit={submit}>
+				<div className="grid gap-2">
+					<Label htmlFor="login-email" className="text-sm font-medium">
+						{t("Email")}
+					</Label>
+					<Input
+						id="login-email"
+						type="email"
+						autoComplete="username"
+						required
+						value={email}
+						onChange={(event) => setEmail(event.target.value)}
+						className="h-11 rounded-xl px-3.5 text-base md:text-base"
+						placeholder="alice@example.com"
+					/>
 				</div>
-				<form className="grid gap-4" onSubmit={submit}>
-					<div className="grid gap-1.5">
-						<Label htmlFor="login-email">{t("Email")}</Label>
-						<Input id="login-email" type="email" autoComplete="username" required value={email} onChange={(event) => setEmail(event.target.value)} />
+				<div className="grid gap-2">
+					<Label htmlFor="login-password" className="text-sm font-medium">
+						{t("Password")}
+					</Label>
+					<div className="relative">
+						<Input
+							id="login-password"
+							type={showPassword ? "text" : "password"}
+							autoComplete="current-password"
+							required
+							value={password}
+							onChange={(event) => setPassword(event.target.value)}
+							className="h-11 rounded-xl px-3.5 pr-12 text-base md:text-base"
+						/>
+						<button
+							type="button"
+							onClick={() => setShowPassword((value) => !value)}
+							className="text-muted-foreground absolute top-1/2 right-1.5 flex size-9 -translate-y-1/2 items-center justify-center rounded-lg transition hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
+							aria-label={showPassword ? t("Hide password") : t("Show password")}
+						>
+							{showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+						</button>
 					</div>
-					<div className="grid gap-1.5">
-						<Label htmlFor="login-password">{t("Password")}</Label>
-						<div className="relative">
-							<Input
-								id="login-password"
-								type={showPassword ? "text" : "password"}
-								autoComplete="current-password"
-								required
-								value={password}
-								onChange={(event) => setPassword(event.target.value)}
-								className="pr-10"
-							/>
-							<button
-								type="button"
-								onClick={() => setShowPassword((value) => !value)}
-								className="text-muted-foreground absolute top-1/2 right-2 -translate-y-1/2 rounded p-1 hover:text-foreground"
-								aria-label={showPassword ? t("Hide password") : t("Show password")}
-							>
-								{showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
-							</button>
-						</div>
-					</div>
-					{error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-					<Button type="submit" size="lg" disabled={pending || !email.trim() || !password}>
-						<LockKeyhole className="size-4" aria-hidden /> {pending ? t("Signing in…") : t("Log in")}
-					</Button>
-				</form>
-				<div className="my-5 flex items-center gap-3 text-xs text-muted-foreground">
-					<span className="h-px flex-1 bg-border" /> {t("or")} <span className="h-px flex-1 bg-border" />
 				</div>
-				<Button variant="outline" className="w-full" asChild>
-					<a href="/access/login">{t("Log in with Cloudflare Access")}</a>
+				{error && (
+					<p role="alert" className="rounded-xl border border-destructive/20 bg-destructive/5 px-3.5 py-3 text-sm leading-5 text-destructive">
+						{error}
+					</p>
+				)}
+				<Button type="submit" size="lg" disabled={pending} className="h-12 w-full rounded-xl text-base shadow-lg shadow-primary/15 transition hover:bg-primary/90 hover:shadow-primary/25">
+					<LockKeyhole className="size-4" aria-hidden /> {pending ? t("Signing in…") : t("Log in")}
 				</Button>
-				<Button variant="ghost" className="mt-3 w-full" asChild>
-					<Link to="/register">{t("Have an invitation code? Create an account")}</Link>
-				</Button>
-				<Button variant="ghost" className="w-full" asChild>
-					<Link to="/"><ArrowLeft className="size-4" aria-hidden /> {t("Back to mail")}</Link>
-				</Button>
+			</form>
+			<div className="my-6 flex items-center gap-3 text-sm text-muted-foreground">
+				<span className="h-px flex-1 bg-border" /> {t("or")} <span className="h-px flex-1 bg-border" />
 			</div>
-		</main>
+			<Button variant="outline" size="lg" className="h-12 w-full rounded-xl border-border bg-mail-surface text-base text-foreground shadow-sm transition hover:bg-muted" asChild>
+				<a href="/access/login">
+					<Cloud className="size-4" aria-hidden /> {t("Log in with Cloudflare Access")}
+				</a>
+			</Button>
+			<div className="mt-6 grid gap-3 text-center">
+				<Link to="/register" className="text-sm font-medium text-primary underline-offset-4 hover:underline">
+					{t("Have an invitation code? Create an account")}
+				</Link>
+				<Link to="/" className="inline-flex items-center justify-center gap-1.5 text-sm text-muted-foreground transition hover:text-foreground">
+					<ArrowLeft className="size-4" aria-hidden /> {t("Back to mail")}
+				</Link>
+			</div>
+			<p className="mt-6 flex items-center justify-center gap-1.5 border-t border-border/70 pt-5 text-center text-xs leading-5 text-muted-foreground">
+				<ShieldCheck className="size-4 shrink-0 text-primary/70" aria-hidden /> {t("Protected by encrypted session cookies")}
+			</p>
+		</AuthShell>
 	);
 }

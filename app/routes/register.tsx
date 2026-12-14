@@ -1,6 +1,7 @@
-import { ArrowLeft, KeyRound, Mail, UserPlus } from "lucide-react";
+import { ArrowLeft, KeyRound, Mail, ShieldCheck, UserPlus } from "lucide-react";
 import { useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router";
+import { AuthShell } from "~/components/auth/auth-shell";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
@@ -52,42 +53,88 @@ export default function RegisterPage() {
 	};
 
 	return (
-		<main className="flex min-h-svh items-center justify-center bg-mail-canvas p-6">
-			<div className="w-full max-w-sm rounded-2xl bg-mail-surface p-6 shadow-xs">
-				<div className="mb-6 flex flex-col items-center gap-2 text-center">
-					<UserPlus className="size-10 text-primary" aria-hidden />
-					<h1 className="text-2xl font-semibold tracking-tight">{t("Create your account")}</h1>
-					<p className="text-sm text-muted-foreground">{t("An invitation code from your administrator is required.")}</p>
+		<AuthShell
+			icon={<UserPlus className="size-7" aria-hidden />}
+			title={t("Create your account")}
+			description={t("An invitation code from your administrator is required.")}
+		>
+			<form className="grid gap-5" onSubmit={submit}>
+				<div className="grid gap-2">
+					<Label htmlFor="register-name" className="text-sm font-medium">
+						{t("Display name")}
+					</Label>
+					<Input
+						id="register-name"
+						autoComplete="name"
+						value={displayName}
+						onChange={(event) => setDisplayName(event.target.value)}
+						className="h-11 rounded-xl px-3.5 text-base md:text-base"
+						placeholder="Alice"
+					/>
 				</div>
-				<form className="grid gap-4" onSubmit={submit}>
-					<div className="grid gap-1.5">
-						<Label htmlFor="register-name">{t("Display name")}</Label>
-						<Input id="register-name" autoComplete="name" value={displayName} onChange={(event) => setDisplayName(event.target.value)} />
-					</div>
-					<div className="grid gap-1.5">
-						<Label htmlFor="register-email">{t("Email")}</Label>
-						<Input id="register-email" type="email" autoComplete="username" required value={email} onChange={(event) => setEmail(event.target.value)} />
-					</div>
-					<div className="grid gap-1.5">
-						<Label htmlFor="register-password">{t("Password")}</Label>
-						<Input id="register-password" type="password" autoComplete="new-password" minLength={8} required value={password} onChange={(event) => setPassword(event.target.value)} />
-					</div>
-					<div className="grid gap-1.5">
-						<Label htmlFor="register-code">{t("Invitation code")}</Label>
-						<Input id="register-code" required value={code} onChange={(event) => setCode(event.target.value)} placeholder="INV-XXXX-XXXX-XXXX-XXXX" className="font-mono" />
-					</div>
-					{error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-					<Button type="submit" size="lg" disabled={pending || !email.trim() || !password || !code.trim()}>
-						<KeyRound className="size-4" aria-hidden /> {pending ? t("Creating account…") : t("Create account")}
-					</Button>
-				</form>
-				<Button variant="ghost" className="mt-3 w-full" asChild>
-					<Link to="/login"><ArrowLeft className="size-4" aria-hidden /> {t("Back to login")}</Link>
+				<div className="grid gap-2">
+					<Label htmlFor="register-email" className="text-sm font-medium">
+						{t("Email")}
+					</Label>
+					<Input
+						id="register-email"
+						type="email"
+						autoComplete="username"
+						required
+						value={email}
+						onChange={(event) => setEmail(event.target.value)}
+						className="h-11 rounded-xl px-3.5 text-base md:text-base"
+						placeholder="alice@example.com"
+					/>
+				</div>
+				<div className="grid gap-2">
+					<Label htmlFor="register-password" className="text-sm font-medium">
+						{t("Password")}
+					</Label>
+					<Input
+						id="register-password"
+						type="password"
+						autoComplete="new-password"
+						minLength={8}
+						required
+						value={password}
+						onChange={(event) => setPassword(event.target.value)}
+						className="h-11 rounded-xl px-3.5 text-base md:text-base"
+					/>
+				</div>
+				<div className="grid gap-2">
+					<Label htmlFor="register-code" className="text-sm font-medium">
+						{t("Invitation code")}
+					</Label>
+					<Input
+						id="register-code"
+						required
+						value={code}
+						onChange={(event) => setCode(event.target.value)}
+						placeholder="INV-XXXX-XXXX-XXXX-XXXX"
+						className="h-11 rounded-xl px-3.5 font-mono text-base md:text-base"
+					/>
+				</div>
+				{error && (
+					<p role="alert" className="rounded-xl border border-destructive/20 bg-destructive/5 px-3.5 py-3 text-sm leading-5 text-destructive">
+						{error}
+					</p>
+				)}
+				<Button type="submit" size="lg" disabled={pending} className="h-12 w-full rounded-xl text-base shadow-lg shadow-primary/15 transition hover:bg-primary/90 hover:shadow-primary/25">
+					<KeyRound className="size-4" aria-hidden /> {pending ? t("Creating account…") : t("Create account")}
 				</Button>
-				<Button variant="ghost" className="w-full" asChild>
-					<Link to="/"><Mail className="size-4" aria-hidden /> {t("Back to mail")}</Link>
-				</Button>
+			</form>
+			<div className="mt-6 grid gap-3 border-t border-border/70 pt-5 text-center">
+				<Link to="/login" className="inline-flex items-center justify-center gap-1.5 text-sm font-medium text-primary underline-offset-4 hover:underline">
+					<ArrowLeft className="size-4" aria-hidden /> {t("Back to login")}
+				</Link>
+				<Link to="/" className="inline-flex items-center justify-center gap-1.5 text-sm text-muted-foreground transition hover:text-foreground">
+					<Mail className="size-4" aria-hidden /> {t("Back to mail")}
+				</Link>
 			</div>
-		</main>
+			<p className="mt-6 flex items-center justify-center gap-1.5 text-center text-xs leading-5 text-muted-foreground">
+				<ShieldCheck className="size-4 shrink-0 text-primary/70" aria-hidden /> {t("Protected by encrypted session cookies")}
+			</p>
+		</AuthShell>
 	);
 }
