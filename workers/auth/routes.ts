@@ -82,6 +82,7 @@ authRoutes.post("/auth/logout", async (c) => {
 });
 
 /** Access-protected entry point; Cloudflare performs the interactive login first. */
+authRoutes.get("/access", (c) => c.redirect("/access/callback", 302));
 authRoutes.get("/access/login", (c) => c.redirect("/access/callback", 302));
 
 /** Exchanges a verified Access identity for the same local session used by password sign-in. */

@@ -2,6 +2,7 @@ import { env, exports } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
 import type { CreateInviteResponse, DirectoryUsers, Me } from "../shared/api";
 import { readSession } from "../workers/auth/session";
+import { createWorker } from "../workers";
 
 const BASE = "http://localhost";
 
@@ -24,6 +25,16 @@ function sessionCookie(response: Response): string {
 }
 
 describe("local email and password accounts", () => {
+	it("routes the exact Access entry point to the callback", async () => {
+		const worker = createWorker(() => new Response("Not found", { status: 404 }));
+		const response = await worker.fetch(new Request(`${BASE}/access`) as Parameters<typeof worker.fetch>[0], env, {} as ExecutionContext);
+		const login = await worker.fetch(new Request(`${BASE}/access/login`) as Parameters<typeof worker.fetch>[0], env, {} as ExecutionContext);
+		expect(response.status).toBe(302);
+		expect(response.headers.get("location")).toBe("/access/callback");
+		expect(login.status).toBe(302);
+		expect(login.headers.get("location")).toBe("/access/callback");
+	});
+
 	it("creates an account, signs in, uses the session and refuses non-admin access", async () => {
 		const email = `local-${crypto.randomUUID().slice(0, 8)}@example.test`;
 		expect((await post("/api/admin/users", { email, displayName: "Local User", password: "a strong password" })).status).toBe(201);

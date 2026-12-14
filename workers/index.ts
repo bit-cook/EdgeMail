@@ -25,7 +25,7 @@ export function createWorker(fallback: Fallback) {
 			const response =
 				pathname === "/api" || pathname.startsWith("/api/")
 					? await api.fetch(request, env, ctx)
-					: pathname.startsWith("/auth/") || pathname.startsWith("/access/")
+					: pathname.startsWith("/auth/") || pathname === "/access" || pathname.startsWith("/access/")
 						? await authRoutes.fetch(request, env, ctx)
 						: pathname.startsWith("/t/")
 						? await handleTracking(request, env, ctx)
