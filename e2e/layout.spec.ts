@@ -1,4 +1,4 @@
-import { deliver, expect, openMailbox, row, sidebar, test } from "./fixtures";
+import { deliver, expect, openMailbox, sidebar, test } from "./fixtures";
 
 test("secondary folders wait under More", async ({ page, mailbox }) => {
 	await openMailbox(page, mailbox);
@@ -18,7 +18,7 @@ test("read a conversation beside or below the list in split view", async ({ page
 	await page.getByRole("button", { name: "Split view" }).click();
 	await page.getByRole("menuitemradio", { name: "Vertical split" }).click();
 
-	await row(page, "Split me").getByRole("link").click();
+	// Split view opens the first readable conversation so the pane is never blank.
 	await expect(page.getByRole("heading", { name: "Split me" })).toBeVisible();
 	await expect(list).toBeVisible();
 

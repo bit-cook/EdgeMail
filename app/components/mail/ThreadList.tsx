@@ -49,14 +49,16 @@ interface ThreadListProps {
 	activeThreadId?: string;
 	/** A side-by-side pane is narrower than the full page: trim the row to fit. */
 	compact?: boolean;
+	/** Open the first readable conversation when split view has no selection yet. */
+	autoSelect?: boolean;
 }
 
-const ROW_HEIGHT = 40;
-const ROW_HEIGHT_MOBILE = 76;
+const ROW_HEIGHT = 44;
+const ROW_HEIGHT_MOBILE = 80;
 
 type SelectPreset = "all" | "none" | "read" | "unread" | "starred" | "unstarred";
 
-export function ThreadList({ mailboxId, mailboxAddress, folderSegment, labelId, folderName, labels, actions, composer, query: search, readOnly = false, shortcutsEnabled = true, activeThreadId, compact = false }: ThreadListProps) {
+export function ThreadList({ mailboxId, mailboxAddress, folderSegment, labelId, folderName, labels, actions, composer, query: search, readOnly = false, shortcutsEnabled = true, activeThreadId, compact = false, autoSelect = false }: ThreadListProps) {
 	const { t } = useI18n();
 	const query = useThreads(mailboxId, labelId, search);
 	const hrefSuffix = search !== undefined ? `?q=${encodeURIComponent(search)}` : "";
@@ -150,6 +152,14 @@ export function ThreadList({ mailboxId, mailboxAddress, folderSegment, labelId, 
 	const cursorThread = at >= 0 ? threads[at] : undefined;
 	const hrefFor = (t: ThreadSummary) => `/mail/${mailboxId}/${folderSegment}/${t.id}${hrefSuffix}`;
 	const isDraftOnly = (t: ThreadSummary) => t.messageCount === 1 && (t.labelIds.includes("DRAFT") || t.scheduledFor !== null);
+
+	// In split view, keep the reading pane useful instead of leaving a large blank area.
+	useEffect(() => {
+		if (!autoSelect || !threads.length) return;
+		const first = threads.find((thread) => !isDraftOnly(thread));
+		if (!first) return;
+		navigate(hrefFor(first), { replace: true });
+	}, [autoSelect, threads, navigate, mailboxId, folderSegment, hrefSuffix]);
 
 	const move = (step: number) => {
 		if (!threads.length) return;

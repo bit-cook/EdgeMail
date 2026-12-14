@@ -63,6 +63,7 @@ export default function FolderRoute() {
 					shortcutsEnabled={!reading}
 					activeThreadId={thread?.params.threadId}
 					compact={split === "vertical"}
+					autoSelect={split !== "none" && !reading}
 				/>
 			</div>
 		</div>
@@ -83,9 +84,19 @@ export default function FolderRoute() {
 function EmptyReadingPane() {
 	const { t } = useI18n();
 	return (
-		<div className="text-muted-foreground flex h-full flex-col items-center justify-center gap-3 p-8 text-center">
-			<Mail className="size-10 opacity-25" aria-hidden />
-			<p className="text-sm">{t("Select a conversation to read it here.")}</p>
+		<div className="flex h-full items-center justify-center bg-mail-surface p-6 sm:p-10">
+			<div className="max-w-xs text-center">
+				<div className="mx-auto mb-5 flex size-16 items-center justify-center rounded-3xl bg-primary/10 text-primary ring-1 ring-primary/15">
+					<Mail className="size-7" aria-hidden />
+				</div>
+				<h2 className="text-base font-semibold text-foreground">{t("Select a conversation")}</h2>
+				<p className="mt-2 text-sm leading-6 text-muted-foreground">{t("Choose a message from the list to read it here.")}</p>
+				<p className="mt-5 inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-muted/40 px-3 py-1.5 text-xs text-muted-foreground">
+					<kbd className="rounded border border-border bg-mail-surface px-1.5 py-0.5 font-sans text-[10px]">J</kbd>
+					<kbd className="rounded border border-border bg-mail-surface px-1.5 py-0.5 font-sans text-[10px]">K</kbd>
+					<span>{t("Browse, then press Enter to open")}</span>
+				</p>
+			</div>
 		</div>
 	);
 }
