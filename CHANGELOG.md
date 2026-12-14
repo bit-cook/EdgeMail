@@ -11,6 +11,21 @@ what survives into the release feed; the panel looks for `edgemail:security`
 in it. The dot beside Advanced turns red and the panel calls it a security
 update. Use it sparingly: an advisory is the reason someone updates on a Sunday.
 
+## [Unreleased]
+
+### Accounts and administration
+
+- Add invitation-only email and password accounts with HttpOnly sessions, PBKDF2 password hashes and single-use, revocable invitation codes.
+- Add `/admin/users` for creating local accounts, resetting passwords, disabling accounts, managing administrators and issuing invitations.
+- Add `/admin/mailboxes` for domains, mailboxes, aliases, members, backups and delivery events; `/admin` remains the operations dashboard.
+- Keep Cloudflare Access as an administrator fallback, protecting only `/access` and `/access/*` in the recommended setup.
+- Use Alice and Bob for the public documentation, development and demo example accounts.
+
+### Reliability and maintenance
+
+- Fix AI error toasts, contact composer recipients, settings labels and forwarding, scheduled-message opening and conversation priority toggles.
+- Synchronize upstream GitHub Actions, CodeQL and dependency maintenance through `cfw-mailbox` main commit `8d0502a`.
+
 ## [1.0.1] - 2026-12-13
 
 ### Reader reliability
