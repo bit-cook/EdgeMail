@@ -433,7 +433,7 @@ const zh: Record<string, string> = {
 	"not yet": "尚未",
 	"of many": "，还有更多",
 	" of many": "，还有更多",
-	"person@company.com — the email they sign in with": "person@company.com — 他们登录时使用的邮箱",
+	"alice@example.com — the email they sign in with": "alice@example.com — 他们登录时使用的邮箱",
 	"read-only": "只读",
 	"undisclosed recipients": "未披露的收件人",
 	"{address} blocked.": "已屏蔽 {address}。",

@@ -52,12 +52,12 @@ pnpm install
 pnpm dev
 ```
 
-`pnpm dev` signs you in as `dev@example.com`, an admin, without Cloudflare Access (dev sign-in only works on `localhost`). To use another address, create `.dev.vars` with `DEV_USER_EMAIL=you@example.com` and `ADMIN_EMAILS=you@example.com`. Open <http://localhost:5173/admin> to add a domain and a mailbox, or use the admin API:
+`pnpm dev` signs you in as `alice@example.com`, an admin, without Cloudflare Access (dev sign-in only works on `localhost`). To use another address, create `.dev.vars` with `DEV_USER_EMAIL=bob@example.com` and `ADMIN_EMAILS=bob@example.com`. Open <http://localhost:5173/admin> to add a domain and a mailbox, or use the admin API:
 
 ```bash
 curl -X POST localhost:5173/api/admin/domains   -H 'content-type: application/json' -d '{"domain":"example.com"}'
 curl -X POST localhost:5173/api/admin/mailboxes -H 'content-type: application/json' \
-  -d '{"address":"hello@example.com","displayName":"Hello"}'
+  -d '{"address":"alice@example.com","displayName":"Hello"}'
 ```
 
 Sending is **simulated** in local dev: nothing leaves your machine, and wrangler logs each message and writes its parts under `.wrangler/tmp/email/`. To send real mail from `pnpm dev`, add `"remote": true` to the `send_email` binding in `wrangler.jsonc` (the sending domain must be onboarded to Email Service).

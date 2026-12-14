@@ -518,7 +518,7 @@ function MailboxesSection() {
 						<Input
 							id="mb-owner"
 							type="email"
-							placeholder={t("person@company.com — the email they sign in with")}
+							placeholder={t("alice@example.com — the email they sign in with")}
 							value={owner}
 							onChange={(e) => setOwner(e.target.value)}
 						/>
@@ -731,7 +731,7 @@ function Members({ mailbox }: { mailbox: Mailbox }) {
 			>
 				<Input
 					type="email"
-					placeholder="person@company.com"
+					placeholder="alice@example.com"
 					value={email}
 					onChange={(e) => setEmail(e.target.value)}
 					aria-label={t("Email to add")}
@@ -1450,7 +1450,7 @@ function AuditSection() {
 					{t("Person or token")}<Input
 						value={draft.actor}
 						onChange={(event) => setDraft({ ...draft, actor: event.target.value })}
-						placeholder="person@example.com"
+						placeholder="alice@example.com"
 						aria-label={t("Audit actor")}
 					/>
 				</label>

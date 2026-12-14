@@ -101,7 +101,7 @@ pnpm install
 pnpm dev
 ```
 
-This signs you in as `dev@example.com` (an admin) on `localhost`. Open <http://localhost:5173/admin> to add a domain and a mailbox. Sending is simulated locally. Extensions are in the 9-dot menu at the top right.
+This signs you in as `alice@example.com` (an admin) on `localhost`. Open <http://localhost:5173/admin> to add a domain and a mailbox. Sending is simulated locally. Extensions are in the 9-dot menu at the top right.
 
 ## Requirements
 

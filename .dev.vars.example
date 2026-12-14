@@ -1,9 +1,9 @@
 # Production secrets. The Deploy to Cloudflare button asks for these; or set each with
 #   npx wrangler secret put <NAME>
-# Local development doesn't need them: `pnpm dev` signs you in as dev@example.com (an admin).
+# Local development doesn't need them: `pnpm dev` signs you in as alice@example.com (an admin).
 # To use another address locally, copy this file to .dev.vars and set
-#   DEV_USER_EMAIL=you@example.com
-#   ADMIN_EMAILS=you@example.com
+#   DEV_USER_EMAIL=bob@example.com
+#   ADMIN_EMAILS=bob@example.com
 
 # Your Cloudflare Access team domain, e.g. https://myteam.cloudflareaccess.com
 ACCESS_TEAM_DOMAIN=

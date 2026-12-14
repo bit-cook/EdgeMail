@@ -6,7 +6,7 @@ test("screen first-time senders, allow one and block another", async ({ page, re
 	await deliver(request, mailbox, {
 		subject: "Intro from Nadia",
 		from: "Nadia Rahman <nadia@outside.test>",
-		text: "Hello Alex, would a short call work?",
+		text: "Hello Alice, would a short call work?",
 	});
 	await deliver(request, mailbox, {
 		subject: "Too good to be true",

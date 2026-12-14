@@ -266,7 +266,7 @@ function CreateTokenDialog({
 								id="token-email"
 								type="email"
 								value={draft?.email ?? ""}
-								placeholder="person@example.com"
+								placeholder="alice@example.com"
 								onChange={(e) => set("email", e.target.value)}
 							/>
 							<p className="text-xs text-muted-foreground">{t("An admin, or someone who can already open a mailbox.")}</p>

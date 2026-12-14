@@ -661,11 +661,11 @@ export class DemoWorld {
 
 	/** A couple of aliases and a catch-all, so the admin page and the From picker have content. */
 	private seedAliases() {
-		if (!this.mailboxes.has("mbx-alex")) return;
-		this.addAlias("me@example.com", "mbx-alex");
-		this.addAlias("invoices@example.com", "mbx-alex", "Alex Billing");
+		if (!this.mailboxes.has("mbx-alice")) return;
+		this.addAlias("me@example.com", "mbx-alice");
+		this.addAlias("invoices@example.com", "mbx-alice", "Alice Billing");
 		if (this.mailboxes.has("mbx-hello")) this.addAlias("partners@example.org", "mbx-hello", "Hello Partnerships");
-		this.setCatchAll("example.com", "mbx-alex");
+		this.setCatchAll("example.com", "mbx-alice");
 	}
 
 	private seedTokens(created: number) {
@@ -786,7 +786,7 @@ export class DemoWorld {
 		const one = first.createDraft({
 			to: [{ name: "Jordan Lee", address: "jordan@example.org" }],
 			subject: "Invoice 4471 is ready",
-			html: "<p>Hi Jordan,</p><p>Attached is invoice 4471 for October. Let me know if anything looks off.</p><p>Thanks,<br>Alex</p>",
+			html: "<p>Hi Jordan,</p><p>Attached is invoice 4471 for October. Let me know if anything looks off.</p><p>Thanks,<br>Alice</p>",
 		});
 		first.requestApproval({ draftId: one.id, requestedBy: "tok-demo-claude", requestedByToken: "Claude Desktop" });
 		const two = first.createDraft({

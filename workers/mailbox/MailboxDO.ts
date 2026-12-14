@@ -5684,7 +5684,7 @@ export class MailboxDO extends DurableObject<Env> {
 			.map((r) => ({ id: r.id, kind: r.kind, value: r.value, createdAt: r.created_at }));
 	}
 
-	/** Blocks one address (`person@example.com`) or a whole domain (`example.com` or `@example.com`). */
+	/** Blocks one address (`alice@example.com`) or a whole domain (`example.com` or `@example.com`). */
 	async blockSender(raw: string): Promise<Result<BlockedSender>> {
 		const value = raw.trim().toLowerCase().replace(/^@/, "");
 		const kind: BlockedSender["kind"] = value.includes("@") ? "address" : "domain";

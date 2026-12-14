@@ -23,7 +23,7 @@ export interface ApprovalHold {
 
 export type SendOutcome = SendResult | ApprovalHold;
 
-/** Allowlist entries are an address (`person@example.com`) or a whole domain (`@example.com`). */
+/** Allowlist entries are an address (`alice@example.com`) or a whole domain (`@example.com`). */
 export function recipientAllowed(address: string, allowed: readonly string[]): boolean {
 	const value = normalizeAddress(address);
 	return allowed.some((entry) => {

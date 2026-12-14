@@ -522,7 +522,7 @@ function AllowedRecipientsEditor({ value, onChange }: { value: string[]; onChang
 			<div className="flex items-center gap-2">
 				<Input
 					aria-label={t("Recipient address or @domain to allow")}
-					placeholder="person@example.com or @example.com"
+					placeholder="alice@example.com or @example.com"
 					value={draft}
 					onChange={(e) => setDraft(e.target.value)}
 					onKeyDown={(e) => {
@@ -608,7 +608,7 @@ function SpamSection({ mailboxId, enabled, onEnabledChange }: { mailboxId: strin
 				<div className="flex items-center gap-2">
 					<Input
 						aria-label={t("Address or domain to block")}
-						placeholder="person@example.com or example.com"
+						placeholder="alice@example.com or example.com"
 						value={value}
 						onChange={(e) => setValue(e.target.value)}
 						onKeyDown={(e) => {
@@ -695,7 +695,7 @@ function MembersEditor({ mailboxId }: { mailboxId: string }) {
 					<Input
 						id="member-email"
 						type="email"
-						placeholder="person@example.com"
+						placeholder="alice@example.com"
 						value={email}
 						onChange={(e) => setEmail(e.target.value)}
 						className="h-8 max-w-xs"
@@ -1174,7 +1174,7 @@ function FiltersPanel({ mailboxId, labels, initialQuery }: { mailboxId: string; 
 						id="filter-query"
 						value={query}
 						maxLength={1000}
-						placeholder="from:news@example.com has:attachment"
+						placeholder="from:bob@example.com has:attachment"
 						className="font-mono text-xs"
 						onChange={(e) => setQuery(e.target.value)}
 					/>
@@ -1261,7 +1261,7 @@ function FiltersPanel({ mailboxId, labels, initialQuery }: { mailboxId: string; 
 						{t("Forward a copy to:")}<Input
 							type="email"
 							aria-label={t("Forwarding address")}
-							placeholder="person@example.com"
+							placeholder="alice@example.com"
 							value={actions.forwardTo ?? ""}
 							disabled={actions.forwardTo === null}
 							onChange={(e) => set("forwardTo", e.target.value)}

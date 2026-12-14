@@ -843,7 +843,7 @@ export interface MailboxSettings {
 	vacation: VacationSettings;
 	/** What API tokens may do with sends from this mailbox. */
 	agentSend: AgentSendMode;
-	/** Addresses (`person@example.com`) or whole domains (`@example.com`) tokens may send to without approval. */
+	/** Addresses (`alice@example.com`) or whole domains (`@example.com`) tokens may send to without approval. */
 	allowedRecipients: string[];
 	/** Age-based cleanup of the mailbox. Off by default. */
 	retention: RetentionSettings;
@@ -1077,7 +1077,7 @@ export interface FilterActions {
 
 export interface MailFilter {
 	id: string;
-	/** Search syntax, e.g. `from:news@example.com has:attachment`. */
+	/** Search syntax, e.g. `from:bob@example.com has:attachment`. */
 	query: string;
 	actions: FilterActions;
 	/** Rules run in position order; a paused rule is kept but never matches. */

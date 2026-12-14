@@ -60,18 +60,18 @@ describe("admin: domains and mailboxes", () => {
 		expect((await post("/api/admin/domains", { domain: "example.com" })).status).toBe(409);
 
 		const res = await post("/api/admin/mailboxes", {
-			address: "Hello@Example.com",
-			displayName: "Hello",
+			address: "Alice@Example.com",
+			displayName: "Alice",
 			ownerEmail: "someone@elsewhere.test",
 		});
 		expect(res.status).toBe(201);
 		const mailbox = await res.json<Mailbox>();
-		expect(mailbox).toMatchObject({ address: "hello@example.com", domain: "example.com" });
+		expect(mailbox).toMatchObject({ address: "alice@example.com", domain: "example.com" });
 
 		const registry = getRegistry(env);
 		expect(await registry.mailboxesFor("someone@elsewhere.test", false)).toEqual([{ ...mailbox, role: "owner" }]);
 		expect(await registry.mailboxesFor("stranger@elsewhere.test", false)).toEqual([]);
-		expect((await registry.resolveAddress("HELLO@example.com"))?.id).toBe(mailbox.id);
+		expect((await registry.resolveAddress("ALICE@example.com"))?.id).toBe(mailbox.id);
 
 		// A domain with mailboxes can't be removed.
 		expect((await call("/api/admin/domains/example.com", { method: "DELETE" })).status).toBe(409);

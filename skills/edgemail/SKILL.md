@@ -151,7 +151,7 @@ e2e/                    Playwright tests against `pnpm dev`
 ## Commands
 
 ```bash
-pnpm dev             # React Router + Worker, dev auth as dev@example.com
+pnpm dev             # React Router + Worker, dev auth as alice@example.com
 pnpm typecheck       # wrangler types + react-router typegen + tsc -b
 pnpm test            # Vitest in workerd
 pnpm test:e2e        # Playwright against pnpm dev

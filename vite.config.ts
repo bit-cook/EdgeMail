@@ -6,8 +6,8 @@ import { defineConfig } from "vite";
 /** `pnpm dev` signs you in without Cloudflare Access. .dev.vars overrides these. */
 const DEV_VARS = {
 	AUTH_MODE: "dev",
-	DEV_USER_EMAIL: "dev@example.com",
-	ADMIN_EMAILS: "dev@example.com",
+	DEV_USER_EMAIL: "alice@example.com",
+	ADMIN_EMAILS: "alice@example.com",
 	// Only protects keys stored in local dev state. Production sets its own secret.
 	ENCRYPTION_KEY: "local-development-only-not-secret",
 	// Lets local dev and the end-to-end tests exercise Open Tracking.

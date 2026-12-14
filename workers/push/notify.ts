@@ -173,7 +173,7 @@ export async function notifyApproval(
 	}
 }
 
-/** "sofia@example.com" → "sofia"; enough to name a teammate in a notification. */
+/** "bob@example.com" → "sofia"; enough to name a teammate in a notification. */
 const shortAddress = (address: string) => address.split("@")[0] || address;
 
 /** Tells the new assignee's browsers that a conversation now belongs to them. */

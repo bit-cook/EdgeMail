@@ -7,7 +7,7 @@ pnpm install
 pnpm dev
 ```
 
-打开 `http://localhost:5173`。本地开发默认以 `dev@example.com`（管理员）登录，发信为模拟行为。
+打开 `http://localhost:5173`。本地开发默认以 `alice@example.com`（管理员）登录，发信为模拟行为。
 
 管理后台：
 

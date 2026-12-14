@@ -49,7 +49,7 @@ describe("normalizeThreadDetail", () => {
 						openTracking: { opens: "2", firstOpenedAt: "bad", lastOpenedAt: null },
 					},
 				],
-				notes: [{ id: "note-1", author: "dev@example.com", body: "Context", mentions: null }],
+				notes: [{ id: "note-1", author: "alice@example.com", body: "Context", mentions: null }],
 			},
 			"thread-1",
 		);

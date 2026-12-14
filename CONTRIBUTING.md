@@ -16,7 +16,7 @@ pnpm install
 pnpm dev
 ```
 
-`pnpm dev` signs you in as `dev@example.com`, an admin, on `localhost`. Sending
+`pnpm dev` signs you in as `alice@example.com`, an admin, on `localhost`. Sending
 is simulated. See [Development](docs/development.md) for the layout, the demo and
 the test harness.
 

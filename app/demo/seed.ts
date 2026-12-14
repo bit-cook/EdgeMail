@@ -5,7 +5,7 @@
  * always looks current.
  */
 
-export const DEMO_USER = { email: "alex@example.com", name: "Alex Rivera" };
+export const DEMO_USER = { email: "alice@example.com", name: "Alice" };
 
 export interface SeedMailbox {
 	id: string;
@@ -75,14 +75,14 @@ export interface SeedThread {
 const P = {
 	priya: ["Priya Natarajan", "priya@northwind.example"],
 	marcus: ["Marcus Chen", "marcus.chen@example.net"],
-	sofia: ["Sofia García", "sofia@example.com"],
+	bob: ["Bob", "bob@example.com"],
 	tom: ["Tom Okafor", "tom@example.com"],
 	hannah: ["Hannah Weiss", "hannah.weiss@contoso.example"],
 	ops: ["Example Ops", "ops@example.com"],
 	billing: ["Fabrikam Billing", "billing@fabrikam.example"],
 	design: ["Lena Park", "lena@studio.example"],
-	mom: ["Mom", "rivera.family@example.net"],
-	jamie: ["Jamie Rivera", "jamie.rivera@example.net"],
+	mom: ["Mom", "alice.family@example.net"],
+	jamie: ["Jamie Rivera", "jamie@example.net"],
 	airline: ["Skyway Air", "no-reply@skyway.example"],
 	hotel: ["Harbor Hotel Lisbon", "stay@harborhotel.example"],
 	newsletter: ["The Edge Weekly", "digest@edgeweekly.example"],
@@ -107,7 +107,7 @@ const P = {
 	press: ["Nora Fields", "nora@techpress.example"],
 } as const satisfies Record<string, Person>;
 
-const ALEX: Person = ["Alex Rivera", "alex@example.com"];
+const ALICE: Person = ["Alice", "alice@example.com"];
 const SUPPORT: Person = ["Example Support", "support@example.com"];
 const HELLO: Person = ["Example.org", "hello@example.org"];
 
@@ -174,11 +174,11 @@ const quote = (who: string, text: string) => `\n\nOn ${who} wrote:\n> ${text.spl
 // ---- Mailboxes ------------------------------------------------------------------
 
 const alex: SeedMailbox = {
-	id: "mbx-alex",
-	address: "alex@example.com",
-	displayName: "Alex Rivera",
+	id: "mbx-alice",
+	address: "alice@example.com",
+	displayName: "Alice",
 	role: "owner",
-	signature: "Alex Rivera\nPlatform Lead · Example Inc.",
+	signature: "Alice\nPlatform Lead · Example Inc.",
 	screener: true,
 	labels: [
 		{ name: "Work", color: "#4a86e8" },
@@ -193,19 +193,19 @@ const alex: SeedMailbox = {
 			labels: ["INBOX", "IMPORTANT", "STARRED", "Work"],
 			unread: true,
 			summary:
-				"Priya wants sign-off on the Q4 launch plan by Friday.\n- Launch moves to 18 Nov so the edge rollout can finish first\n- Marcus owns the migration runbook; Sofia the status page\n- Open question for you: approve the extra two days of load testing?",
+				"Priya wants sign-off on the Q4 launch plan by Friday.\n- Launch moves to 18 Nov so the edge rollout can finish first\n- Marcus owns the migration runbook; Bob the status page\n- Open question for you: approve the extra two days of load testing?",
 			messages: [
 				{
 					from: P.priya,
-					to: [ALEX],
-					cc: [P.marcus, P.sofia],
+					to: [ALICE],
+					cc: [P.marcus, P.bob],
 					hoursAgo: 26,
-					text: "Hi Alex,\n\nAttached is the near-final launch plan. The big change: we're moving launch day to 18 Nov so the edge rollout can finish first.\n\nOwners:\n• Marcus — migration runbook\n• Sofia — status page and comms\n• Me — customer briefings\n\nCould you review and sign off by Friday?\n\nThanks,\nPriya",
+					text: "Hi Alice,\n\nAttached is the near-final launch plan. The big change: we're moving launch day to 18 Nov so the edge rollout can finish first.\n\nOwners:\n• Marcus — migration runbook\n• Bob — status page and comms\n• Me — customer briefings\n\nCould you review and sign off by Friday?\n\nThanks,\nPriya",
 					attachments: [
 						{
 							filename: "Q4-launch-plan.pdf",
 							kind: "pdf",
-							lines: ["Q4 Launch Plan", "", "Launch date: 18 November", "Rollout: 5% -> 25% -> 100% over 48h", "Owners: Marcus (runbook), Sofia (comms), Priya (customers)", "Risks: cache warm-up, DNS TTLs"],
+							lines: ["Q4 Launch Plan", "", "Launch date: 18 November", "Rollout: 5% -> 25% -> 100% over 48h", "Owners: Marcus (runbook), Bob (comms), Priya (customers)", "Risks: cache warm-up, DNS TTLs"],
 						},
 						{
 							filename: "launch-review.ics",
@@ -225,17 +225,17 @@ const alex: SeedMailbox = {
 				},
 				{
 					from: P.marcus,
-					to: [P.priya, ALEX],
-					cc: [P.sofia],
+					to: [P.priya, ALICE],
+					cc: [P.bob],
 					hoursAgo: 20,
 					text: "Runbook draft is in the shared folder. One ask: can we get two extra days of load testing before the 25% step? Last time the cache warm-up surprised us." + quote("Tue, Priya Natarajan <priya@northwind.example>", "Could you review and sign off by Friday?"),
 				},
 				{
 					from: P.priya,
-					to: [ALEX],
-					cc: [P.marcus, P.sofia],
+					to: [ALICE],
+					cc: [P.marcus, P.bob],
 					hoursAgo: 1.5,
-					text: "Alex — the only open question is Marcus's extra two days of load testing. If you're OK with it, I'll update the timeline and send it to the exec team this afternoon.",
+					text: "Alice — the only open question is Marcus's extra two days of load testing. If you're OK with it, I'll update the timeline and send it to the exec team this afternoon.",
 				},
 			],
 		},
@@ -246,7 +246,7 @@ const alex: SeedMailbox = {
 			messages: [
 				{
 					from: P.billing,
-					to: [ALEX],
+					to: [ALICE],
 					hoursAgo: 3,
 					html: receiptHtml("Fabrikam Cloud", [["Compute — 1,240 vCPU hours", "$372.00"], ["Object storage — 2.1 TB", "$31.50"], ["Egress", "$0.00"]], "$403.50", "#2563eb"),
 					attachments: [{ filename: "fabrikam-invoice-2026-10.pdf", kind: "pdf", lines: ["Fabrikam Cloud — Invoice INV-20261031", "", "Compute: $372.00", "Storage: $31.50", "Egress: $0.00", "", "The total is $403.50, due 15 November."] }],
@@ -259,8 +259,8 @@ const alex: SeedMailbox = {
 			unread: true,
 			messages: [
 				{
-					from: P.sofia,
-					to: [ALEX],
+					from: P.bob,
+					to: [ALICE],
 					hoursAgo: 0.6,
 					text: "Hey! A few of us are trying the new ramen place on 3rd this Thursday around 12:30. Want in? 🍜",
 				},
@@ -273,13 +273,13 @@ const alex: SeedMailbox = {
 			messages: [
 				{
 					from: P.github,
-					to: [ALEX],
+					to: [ALICE],
 					hoursAgo: 4,
 					html: codeHostHtml("example/edge-router", "Retry budget for upstream timeouts", "I think we should cap retries at 10% of requests per minute rather than per-request. Otherwise a slow origin turns into a thundering herd. Benchmarks in the PR description."),
 				},
 				{
 					from: P.github,
-					to: [ALEX],
+					to: [ALICE],
 					hoursAgo: 2.2,
 					html: codeHostHtml("example/edge-router", "Retry budget for upstream timeouts", "Updated: the budget is now a token bucket per origin. p99 under load dropped from 1.8s to 420ms. Ready for review."),
 				},
@@ -291,7 +291,7 @@ const alex: SeedMailbox = {
 			messages: [
 				{
 					from: P.airline,
-					to: [ALEX],
+					to: [ALICE],
 					hoursAgo: 30,
 					html: flightHtml,
 					attachments: [{ filename: "boarding-details.ics", kind: "calendar", lines: ["SK 214 SFO-LIS", "Thu 19 Nov 16:40"] }],
@@ -304,9 +304,9 @@ const alex: SeedMailbox = {
 			messages: [
 				{
 					from: P.hotel,
-					to: [ALEX],
+					to: [ALICE],
 					hoursAgo: 29,
-					text: "Dear Alex Rivera,\n\nYour reservation is confirmed.\n\nCheck-in: Fri 20 Nov, from 15:00\nCheck-out: Tue 24 Nov, by 11:00\nRoom: Superior Double, river view\nConfirmation: HHL-55821\n\nWe look forward to welcoming you to Lisbon.\n\nHarbor Hotel Lisbon",
+					text: "Dear Alice,\n\nYour reservation is confirmed.\n\nCheck-in: Fri 20 Nov, from 15:00\nCheck-out: Tue 24 Nov, by 11:00\nRoom: Superior Double, river view\nConfirmation: HHL-55821\n\nWe look forward to welcoming you to Lisbon.\n\nHarbor Hotel Lisbon",
 				},
 			],
 		},
@@ -318,20 +318,20 @@ const alex: SeedMailbox = {
 			messages: [
 				{
 					from: P.design,
-					to: [ALEX],
+					to: [ALICE],
 					hoursAgo: 50,
-					text: "Hi Alex,\n\nHere are the new onboarding screens. We went from five steps to three, and moved domain setup to the end so people see their inbox first.\n\nWould love feedback by Wednesday.\n\nLena",
+					text: "Hi Alice,\n\nHere are the new onboarding screens. We went from five steps to three, and moved domain setup to the end so people see their inbox first.\n\nWould love feedback by Wednesday.\n\nLena",
 					attachments: [{ filename: "onboarding-v3.png", kind: "image" }],
 				},
 				{
 					from: null,
 					to: [P.design],
 					hoursAgo: 46,
-					text: "These look great — the three-step flow is much clearer. Could we get a dark-mode pass before the walkthrough?\n\nAlex" + quote("Lena Park <lena@studio.example>", "Would love feedback by Wednesday."),
+					text: "These look great — the three-step flow is much clearer. Could we get a dark-mode pass before the walkthrough?\n\nAlice" + quote("Lena Park <lena@studio.example>", "Would love feedback by Wednesday."),
 				},
 				{
 					from: P.design,
-					to: [ALEX],
+					to: [ALICE],
 					hoursAgo: 40,
 					text: "Absolutely, I'll add dark mode and send a calendar invite for a 30-minute walkthrough.",
 				},
@@ -343,16 +343,16 @@ const alex: SeedMailbox = {
 			messages: [
 				{
 					from: P.mom,
-					to: [ALEX],
+					to: [ALICE],
 					cc: [P.jamie],
 					hoursAgo: 70,
 					text: "Hi sweetheart,\n\nAre you and Jamie both coming for Thanksgiving this year? Your aunt wants to know whether to make two pies or three. (The answer is three.)\n\nLove,\nMom",
 				},
 				{
 					from: P.jamie,
-					to: [P.mom, ALEX],
+					to: [P.mom, ALICE],
 					hoursAgo: 66,
-					text: "I'm in! I'll bring the stuffing. Alex, can you pick me up from the station Wednesday night?",
+					text: "I'm in! I'll bring the stuffing. Alice, can you pick me up from the station Wednesday night?",
 				},
 				{
 					from: null,
@@ -368,9 +368,9 @@ const alex: SeedMailbox = {
 			messages: [
 				{
 					from: P.recruiter,
-					to: [ALEX],
+					to: [ALICE],
 					hoursAgo: 75,
-					text: "Hi Alex,\n\nI came across your talk on edge caching and thought of you for a Staff Engineer role at a fast-growing infrastructure startup (Series B, remote-friendly).\n\nWould you be open to a 20-minute chat next week?\n\nBest,\nDana",
+					text: "Hi Alice,\n\nI came across your talk on edge caching and thought of you for a Staff Engineer role at a fast-growing infrastructure startup (Series B, remote-friendly).\n\nWould you be open to a 20-minute chat next week?\n\nBest,\nDana",
 				},
 			],
 		},
@@ -381,7 +381,7 @@ const alex: SeedMailbox = {
 			messages: [
 				{
 					from: P.newsletter,
-					to: [ALEX],
+					to: [ALICE],
 					hoursAgo: 9,
 					html: newsletterHtml(142, [
 						["Durable state at the edge", "Why per-entity actors with embedded SQLite are quietly replacing a lot of database clusters — and where they don't fit."],
@@ -397,7 +397,7 @@ const alex: SeedMailbox = {
 			messages: [
 				{
 					from: P.newsletter,
-					to: [ALEX],
+					to: [ALICE],
 					hoursAgo: 177,
 					html: newsletterHtml(141, [
 						["Cold starts are (mostly) solved", "Isolates, snapshots and pre-warming: a tour of how platforms got startup time under 5ms."],
@@ -412,7 +412,7 @@ const alex: SeedMailbox = {
 			messages: [
 				{
 					from: P.ops,
-					to: [ALEX],
+					to: [ALICE],
 					cc: [P.marcus, P.tom],
 					hoursAgo: 52,
 					text: "Summary: between 09:12 and 09:41 UTC, 2.3% of requests in eu-west returned 502. Cause: a config push reduced the connection pool on two origins. Rolled back at 09:38.\n\nAction items:\n1. Add pool size to the config linter (Tom)\n2. Canary config pushes per region (Marcus)\n3. Page on 5xx > 1% for 3 minutes (Ops)\n\nPost-mortem doc attached.",
@@ -420,7 +420,7 @@ const alex: SeedMailbox = {
 				},
 				{
 					from: P.tom,
-					to: [P.ops, ALEX],
+					to: [P.ops, ALICE],
 					hoursAgo: 49,
 					text: "Linter rule is merged. It now rejects pool sizes below 32 for production origins.",
 				},
@@ -432,7 +432,7 @@ const alex: SeedMailbox = {
 			messages: [
 				{
 					from: P.books,
-					to: [ALEX],
+					to: [ALICE],
 					hoursAgo: 98,
 					text: "Good news! Your order #PL-30981 has shipped.\n\n• Designing Data-Intensive Applications\n• The Pragmatic Programmer\n\nEstimated delivery: Monday.\n\nHappy reading,\nPaper Lantern Books",
 				},
@@ -444,9 +444,9 @@ const alex: SeedMailbox = {
 			messages: [
 				{
 					from: P.landlord,
-					to: [ALEX],
+					to: [ALICE],
 					hoursAgo: 20,
-					text: "Hi Alex, received November's rent, thanks! Receipt attached. Also, the building's water will be off Tuesday 9–11am for maintenance.\n\nKofi",
+					text: "Hi Alice, received November's rent, thanks! Receipt attached. Also, the building's water will be off Tuesday 9–11am for maintenance.\n\nKofi",
 					attachments: [{ filename: "rent-receipt-nov.pdf", kind: "pdf", lines: ["Rent receipt", "", "November 2026", "Amount received: $2,150.00"] }],
 				},
 			],
@@ -457,7 +457,7 @@ const alex: SeedMailbox = {
 			messages: [
 				{
 					from: P.bank,
-					to: [ALEX],
+					to: [ALICE],
 					hoursAgo: 12,
 					text: "We noticed a new sign-in to your Example Bank account from Chrome on macOS (San Francisco, CA).\n\nIf this was you, there's nothing to do. If not, please reset your password from the app.",
 				},
@@ -469,7 +469,7 @@ const alex: SeedMailbox = {
 			messages: [
 				{
 					from: P.tom,
-					to: [ALEX],
+					to: [ALICE],
 					hoursAgo: 22,
 					text: "For tomorrow's 1:1 I'd like to talk about:\n\n1. The on-call rotation — can we move to weekly handoffs?\n2. My conference talk proposal\n3. Hiring for the platform team\n\nSee you at 10!",
 				},
@@ -482,9 +482,9 @@ const alex: SeedMailbox = {
 			messages: [
 				{
 					from: P.gym,
-					to: [ALEX],
+					to: [ALICE],
 					hoursAgo: 80,
-					text: "Hi Alex, your annual Pulse Fitness membership renews on 8 Nov for $480. Want to switch to monthly? Reply or visit the front desk.",
+					text: "Hi Alice, your annual Pulse Fitness membership renews on 8 Nov for $480. Want to switch to monthly? Reply or visit the front desk.",
 				},
 			],
 		},
@@ -495,9 +495,9 @@ const alex: SeedMailbox = {
 			messages: [
 				{
 					from: P.press,
-					to: [ALEX],
+					to: [ALICE],
 					hoursAgo: 34,
-					text: "Hi Alex — I'm writing a piece on self-hosted email and would love 15 minutes of your time this week. Would Thursday work?\n\nNora Fields, TechPress",
+					text: "Hi Alice — I'm writing a piece on self-hosted email and would love 15 minutes of your time this week. Would Thursday work?\n\nNora Fields, TechPress",
 				},
 			],
 		},
@@ -508,7 +508,7 @@ const alex: SeedMailbox = {
 			messages: [
 				{
 					from: P.tom,
-					to: [ALEX],
+					to: [ALICE],
 					hoursAgo: 27,
 					text: "Here's my abstract for the talk: \"Zero-downtime migrations on the edge\". Would you be willing to review it before the CFP closes on the 10th?",
 				},
@@ -532,9 +532,9 @@ const alex: SeedMailbox = {
 			messages: [
 				{
 					from: null,
-					to: [P.priya, P.marcus, P.sofia, P.tom],
+					to: [P.priya, P.marcus, P.bob, P.tom],
 					hoursAgo: 28,
-					text: "Hi team,\n\nThis week:\n• Edge rollout reached 60% of regions\n• Retry budget PR (#212) nearly ready\n• eu-west incident review done; linter rule merged\n\nNext week: load testing for the Q4 launch.\n\nAlex",
+					text: "Hi team,\n\nThis week:\n• Edge rollout reached 60% of regions\n• Retry budget PR (#212) nearly ready\n• eu-west incident review done; linter rule merged\n\nNext week: load testing for the Q4 launch.\n\nAlice",
 				},
 			],
 		},
@@ -542,7 +542,7 @@ const alex: SeedMailbox = {
 			subject: "Re: Volunteer day sign-ups",
 			labels: [],
 			messages: [
-				{ from: P.volunteer, to: [ALEX], hoursAgo: 140, text: "We still need two more people for the park clean-up on Saturday. Can you make it?" },
+				{ from: P.volunteer, to: [ALICE], hoursAgo: 140, text: "We still need two more people for the park clean-up on Saturday. Can you make it?" },
 				{ from: null, to: [P.volunteer], hoursAgo: 138, text: "Yes — sign me up! I'll bring gloves." },
 			],
 		},
@@ -552,7 +552,7 @@ const alex: SeedMailbox = {
 			messages: [
 				{
 					from: P.jamie,
-					to: [ALEX],
+					to: [ALICE],
 					hoursAgo: 120,
 					text: "Finally sorted the photos from the hike. The one at the summit came out great!",
 					attachments: [{ filename: "summit.png", kind: "image" }],
@@ -565,22 +565,22 @@ const alex: SeedMailbox = {
 			messages: [
 				{
 					from: P.billing,
-					to: [ALEX],
+					to: [ALICE],
 					hoursAgo: 720,
 					html: receiptHtml("Fabrikam Cloud", [["Compute — 1,102 vCPU hours", "$330.60"], ["Object storage — 2.0 TB", "$30.00"]], "$360.60", "#2563eb"),
 				},
 			],
 		},
 		{
-			subject: "Intro: Nadia Rahman <> Alex Rivera",
+			subject: "Intro: Nadia Rahman <> Alice",
 			labels: ["SCREENER"],
 			unread: true,
 			messages: [
 				{
 					from: P.nadia,
-					to: [ALEX],
+					to: [ALICE],
 					hoursAgo: 2,
-					text: "Hi Alex,\n\nPriya suggested we meet — I lead platform partnerships at Northstar and we're exploring edge compute for our retail sites.\n\nI've attached a one-page overview. Would a short call next week work?\n\nBest,\nNadia",
+					text: "Hi Alice,\n\nPriya suggested we meet — I lead platform partnerships at Northstar and we're exploring edge compute for our retail sites.\n\nI've attached a one-page overview. Would a short call next week work?\n\nBest,\nNadia",
 					attachments: [{ filename: "northstar-overview.pdf", kind: "pdf", lines: ["Northstar — platform partnerships", "", "Retail edge compute pilot", "12 sites, 3 regions", "Looking for a partner for the rollout"] }],
 				},
 			],
@@ -592,9 +592,9 @@ const alex: SeedMailbox = {
 			messages: [
 				{
 					from: P.owen,
-					to: [ALEX],
+					to: [ALICE],
 					hoursAgo: 5,
-					text: "Hello Alex,\n\nI watched your talk on edge caching and had a question about the retry budget you mentioned. Do you size it per origin or per zone?\n\nThanks,\nOwen",
+					text: "Hello Alice,\n\nI watched your talk on edge caching and had a question about the retry budget you mentioned. Do you size it per origin or per zone?\n\nThanks,\nOwen",
 				},
 			],
 		},
@@ -604,9 +604,9 @@ const alex: SeedMailbox = {
 			messages: [
 				{
 					from: P.vertex,
-					to: [ALEX],
+					to: [ALICE],
 					hoursAgo: 11,
-					text: "Hi Alex,\n\nWe build observability tooling for serverless platforms and would like to explore a partnership. Could we send over a short deck?\n\n— The Vertex Systems team",
+					text: "Hi Alice,\n\nWe build observability tooling for serverless platforms and would like to explore a partnership. Could we send over a short deck?\n\n— The Vertex Systems team",
 				},
 			],
 		},
@@ -614,17 +614,17 @@ const alex: SeedMailbox = {
 			subject: "CONGRATULATIONS!!! You have been selected",
 			labels: ["SPAM"],
 			unread: true,
-			messages: [{ from: P.spam1, to: [ALEX], hoursAgo: 15, text: "Dear Winner, you have been selected to receive a $1,000 gift card. Click here to claim within 24 hours!!!" }],
+			messages: [{ from: P.spam1, to: [ALICE], hoursAgo: 15, text: "Dear Winner, you have been selected to receive a $1,000 gift card. Click here to claim within 24 hours!!!" }],
 		},
 		{
 			subject: "Turn $100 into $10,000 this week",
 			labels: ["SPAM"],
-			messages: [{ from: P.spam2, to: [ALEX], hoursAgo: 40, text: "Exclusive VIP signal group. Guaranteed returns. Limited spots." }],
+			messages: [{ from: P.spam2, to: [ALICE], hoursAgo: 40, text: "Exclusive VIP signal group. Guaranteed returns. Limited spots." }],
 		},
 		{
 			subject: "Old meeting notes",
 			labels: ["TRASH"],
-			messages: [{ from: P.marcus, to: [ALEX], hoursAgo: 200, text: "Notes from last month's planning — superseded by the new doc." }],
+			messages: [{ from: P.marcus, to: [ALICE], hoursAgo: 200, text: "Notes from last month's planning — superseded by the new doc." }],
 		},
 	],
 };
@@ -645,12 +645,12 @@ const support: SeedMailbox = {
 			subject: "Can't verify my domain",
 			labels: ["INBOX", "Bug", "IMPORTANT"],
 			unread: true,
-			assignedTo: "sofia@example.com",
+			assignedTo: "bob@example.com",
 			notes: [
 				{
 					author: "tom@example.com",
-					body: "@sofia The TXT record looks right in the public zone. Can you check the dashboard from your side before we ask Ravi to change anything?",
-					mentions: ["sofia@example.com"],
+					body: "@bob The TXT record looks right in the public zone. Can you check the dashboard from your side before we ask Ravi to change anything?",
+					mentions: ["bob@example.com"],
 					hoursAgo: 1,
 				},
 			],
@@ -738,21 +738,21 @@ export const DEMO_DOMAINS = ["example.com", "example.org"];
 
 /** Other people with access to the demo mailboxes, for the admin page. */
 export const EXTRA_MEMBERS: { mailboxId: string; email: string; role: "owner" | "member" }[] = [
-	{ mailboxId: "mbx-support", email: "sofia@example.com", role: "owner" },
+	{ mailboxId: "mbx-support", email: "bob@example.com", role: "owner" },
 	{ mailboxId: "mbx-support", email: "tom@example.com", role: "member" },
-	{ mailboxId: "mbx-hello", email: "sofia@example.com", role: "member" },
+	{ mailboxId: "mbx-hello", email: "bob@example.com", role: "member" },
 ];
 
 /** Mail that "arrives" while someone is looking at the demo, to show live updates. */
 export const LIVE_MAIL: { mailboxId: string; subject: string; from: Person; text: string }[] = [
 	{
-		mailboxId: "mbx-alex",
+		mailboxId: "mbx-alice",
 		subject: "Re: Lunch Thursday?",
-		from: P.sofia,
+		from: P.bob,
 		text: "Booked a table for 6 at 12:30. See you there! (This message just arrived over the live WebSocket feed — in the real app it's pushed by the mailbox's Durable Object.)",
 	},
 	{
-		mailboxId: "mbx-alex",
+		mailboxId: "mbx-alice",
 		subject: "Quick question about the retry budget",
 		from: P.marcus,
 		text: "Do you want the token bucket per origin or per zone? I lean per origin, but happy either way.",

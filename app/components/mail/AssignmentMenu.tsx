@@ -14,7 +14,7 @@ import {
 import { avatarColor } from "~/lib/format";
 import { cn } from "~/lib/utils";
 
-/** "sofia@example.com" → "sofia"; enough to tell teammates apart in a list. */
+/** "bob@example.com" → "sofia"; enough to tell teammates apart in a list. */
 export function shortAddress(address: string): string {
 	return address.split("@")[0] || address;
 }

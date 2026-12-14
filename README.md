@@ -105,7 +105,7 @@ pnpm install
 pnpm dev
 ```
 
-本地开发会以 `dev@example.com`（管理员）登录。打开 <http://localhost:5173/admin> 添加域名和邮箱。本地发信为模拟行为，扩展位于右上角九点菜单。
+本地开发会以 `alice@example.com`（管理员）登录。打开 <http://localhost:5173/admin> 添加域名和邮箱。本地发信为模拟行为，扩展位于右上角九点菜单。
 
 ## 环境要求
 

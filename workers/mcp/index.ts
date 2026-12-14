@@ -51,7 +51,7 @@ function must<T>(result: { ok: true; value: T } | { ok: false; message: string }
 	return result.value;
 }
 
-const mailboxArg = z.string().min(1).describe("Mailbox ID or address, e.g. user@example.com");
+const mailboxArg = z.string().min(1).describe("Mailbox ID or address, e.g. alice@example.com");
 
 type Need = "read" | "draft" | "send" | "organize";
 
@@ -745,10 +745,10 @@ function buildServer(env: Env, principal: Principal): McpServer {
 	server.registerTool(
 		"block_sender",
 		{
-			description: "Block an address (person@example.com) or a whole domain (example.com). Their mail goes to Spam.",
+			description: "Block an address (alice@example.com) or a whole domain (example.com). Their mail goes to Spam.",
 			inputSchema: z.object({
 				mailboxId: mailboxArg,
-				value: z.string().min(1).describe("person@example.com or example.com"),
+				value: z.string().min(1).describe("alice@example.com or example.com"),
 			}),
 		},
 		async ({ mailboxId, value }) =>
@@ -792,7 +792,7 @@ function buildServer(env: Env, principal: Principal): McpServer {
 				"Create a filter for incoming mail. Give a Gmail-style query and at least one action. applyToExisting also changes mail already in the mailbox. Forwarding a copy out needs the mailboxes:manage scope.",
 			inputSchema: z.object({
 				mailboxId: mailboxArg,
-				query: z.string().trim().min(1).max(1000).describe('Search criteria, e.g. "from:news@example.com has:attachment"'),
+				query: z.string().trim().min(1).max(1000).describe('Search criteria, e.g. "from:bob@example.com has:attachment"'),
 				actions: FilterActionsArg,
 				applyToExisting: z.boolean().default(false),
 			}),

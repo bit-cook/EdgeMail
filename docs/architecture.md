@@ -10,8 +10,8 @@
 To try it locally while `pnpm dev` runs, post a raw message to the local email endpoint:
 
 ```bash
-curl -X POST "localhost:5173/cdn-cgi/handler/email?from=alice@sender.test&to=hello@example.com" \
-  --data-binary $'From: alice@sender.test\r\nTo: hello@example.com\r\nSubject: Hi\r\n\r\nHello!\r\n'
+curl -X POST "localhost:5173/cdn-cgi/handler/email?from=alice@sender.test&to=alice@example.com" \
+  --data-binary $'From: alice@sender.test\r\nTo: alice@example.com\r\nSubject: Hi\r\n\r\nHello!\r\n'
 ```
 
 ## Plus addressing and reply webhooks

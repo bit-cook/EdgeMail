@@ -24,7 +24,7 @@ describe("Resend transport", () => {
 			"re_test",
 			{
 				from: { name: "EdgeMail", email: "admin@example.com" },
-				to: ["person@example.com"],
+				to: ["alice@example.com"],
 				cc: [],
 				bcc: [],
 				subject: "Hello",
@@ -40,7 +40,7 @@ describe("Resend transport", () => {
 		expect(calls[0]!.url).toBe("https://api.resend.com/emails");
 		const body = JSON.parse(String(calls[0]!.init?.body)) as Record<string, unknown>;
 		expect(body.from).toBe("mail@example.com");
-		expect(body.to).toEqual(["person@example.com"]);
+		expect(body.to).toEqual(["alice@example.com"]);
 		expect(body.headers).toMatchObject({ "In-Reply-To": "<parent@example.com>", "Message-ID": result.messageId });
 		expect(body.attachments).toEqual([{ filename: "note.txt", content: "aGk=", content_type: "text/plain", disposition: "attachment" }]);
 	});

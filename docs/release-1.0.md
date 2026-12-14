@@ -201,9 +201,9 @@ Use a fresh account or a staging account. Replace addresses with your own.
 2. Enable one-click Access, then set `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD`.
 3. Set `ADMIN_EMAILS` and a random `ENCRYPTION_KEY`.
 4. Open the app, sign in, and confirm an unauthenticated request is refused.
-5. Add `example.com` as a domain and `hello@example.com` as a mailbox.
+5. Add `example.com` as a domain and `alice@example.com` as a mailbox.
 6. Enable Email Routing and point the domain's catch-all at the Worker.
-7. Send a message from an outside account to `hello@example.com`; confirm it
+7. Send a message from an outside account to `alice@example.com`; confirm it
    arrives in the Inbox with a body and no broken images.
 8. Send a reply from the app to an address you control; confirm it arrives and
    Sent shows **Sent**, then **Delivered** when provider events are subscribed.

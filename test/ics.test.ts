@@ -209,17 +209,17 @@ describe("calendar invitations", () => {
 				"END:VCALENDAR",
 			]),
 		)!;
-		const reply = buildInviteReply(invite, { name: "Alex", address: "alex@example.test" }, "accepted");
+		const reply = buildInviteReply(invite, { name: "Alice", address: "alice@example.test" }, "accepted");
 		expect(reply.startsWith("BEGIN:VCALENDAR\r\n")).toBe(true);
 		expect(reply).toContain("METHOD:REPLY\r\n");
 		expect(reply).toContain("UID:review-1@example.test\r\n");
 		expect(reply).toContain('ORGANIZER;CN="Priya":mailto:priya@example.test\r\n');
-		expect(reply).toContain('ATTENDEE;PARTSTAT=ACCEPTED;CN="Alex":mailto:alex@example.test\r\n');
+		expect(reply).toContain('ATTENDEE;PARTSTAT=ACCEPTED;CN="Alice":mailto:alice@example.test\r\n');
 		expect(reply).toContain("DTSTART:20261210T150000Z\r\n");
 		expect(reply).toContain("SEQUENCE:2\r\n");
 		expect(reply.endsWith("END:VCALENDAR\r\n")).toBe(true);
 
-		expect(buildInviteReply(invite, { name: "", address: "alex@example.test" }, "declined")).toContain("PARTSTAT=DECLINED");
+		expect(buildInviteReply(invite, { name: "", address: "alice@example.test" }, "declined")).toContain("PARTSTAT=DECLINED");
 	});
 
 	it("writes an all-day reply without inventing a time", () => {
@@ -234,7 +234,7 @@ describe("calendar invitations", () => {
 				"END:VCALENDAR",
 			]),
 		)!;
-		const reply = buildInviteReply(invite, { name: "Alex", address: "alex@example.test" }, "tentative");
+		const reply = buildInviteReply(invite, { name: "Alice", address: "alice@example.test" }, "tentative");
 		expect(reply).toContain("DTSTART;VALUE=DATE:20261224\r\n");
 		expect(reply).not.toContain("DTSTART:20261224T");
 	});

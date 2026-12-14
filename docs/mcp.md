@@ -79,7 +79,7 @@ Cursor (`.cursor/mcp.json`):
 | `add_attachment` | Attach base64 bytes to a saved draft; needs `mail:draft` |
 | `get_raw_message` | The stored raw message or a rebuilt `.eml`; at most 10 MB |
 
-Every tool that takes a mailbox accepts either its ID or its address (e.g. `hello@example.com`).
+Every tool that takes a mailbox accepts either its ID or its address (e.g. `alice@example.com`).
 
 `list_contacts`, `list_filters`, `get_attachment` and `get_raw_message` need `mail:read`. `create_label`, `create_filter` and the existing organise tools need `mail:organize` (and `mailboxes:manage` for forwarding). `add_attachment` needs `mail:draft`. The attachment and raw-message tools cap one response at 10 MB.
 

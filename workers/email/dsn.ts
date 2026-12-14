@@ -46,7 +46,7 @@ function fields(block: string): Map<string, string> {
 	return map;
 }
 
-/** `rfc822; person@example.com` → `person@example.com` (also `utf-8;` and no prefix). */
+/** `rfc822; alice@example.com` → `alice@example.com` (also `utf-8;` and no prefix). */
 function recipientOf(value: string | undefined): string | null {
 	if (!value) return null;
 	const address = value.includes(";") ? value.slice(value.indexOf(";") + 1) : value;

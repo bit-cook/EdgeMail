@@ -23,9 +23,9 @@ Each mailbox keeps an SQLite FTS5 index (subject, sender, recipients, body text,
 | Operator | Example |
 |---|---|
 | words, `"phrase"`, `-word`, `OR` | `budget "launch plan" -draft`, `invoice OR receipt` |
-| `from:` `to:` `cc:` `bcc:` `subject:` `filename:` | `from:alice@acme.com`, `subject:"Q4 plan"`, `filename:pdf` |
+| `from:` `to:` `cc:` `bcc:` `subject:` `filename:` | `from:alice@example.com`, `subject:"Q4 plan"`, `filename:pdf` |
 | `in:` | `inbox` `sent` `drafts` `scheduled` `starred` `important` `muted` `spam` `screener` `trash` `anywhere`, or a label name |
-| `assigned:` | `assigned:me`, `assigned:none`, `assigned:any`, `assigned:sofia@example.com` |
+| `assigned:` | `assigned:me`, `assigned:none`, `assigned:any`, `assigned:bob@example.com` |
 | `label:` | `label:receipts`, `label:"travel plans"` (or `travel-plans`), `label:Work/Clients` (nested labels use the full path) |
 | `is:` | `unread` `read` `starred` `important` `muted` |
 | `has:` | `attachment`, `userlabels`, `nouserlabels` |
@@ -84,7 +84,7 @@ An admin creates **API tokens** under **Advanced → API tokens** (the Advanced 
 
 A token's send follows the mailbox's **Settings → General → API token sends** choice:
 
-- **Wait for my approval** (the default): the message waits under **Approvals** (below Drafts in the sidebar) instead of going out. Every recipient must be in the allowed-recipients list — an address such as `person@example.com`, or a whole domain such as `@example.com` — for it to send straight away.
+- **Wait for my approval** (the default): the message waits under **Approvals** (below Drafts in the sidebar) instead of going out. Every recipient must be in the allowed-recipients list — an address such as `alice@example.com`, or a whole domain such as `@example.com` — for it to send straight away.
 - **Only save drafts**: tokens can add to Drafts but can't send.
 - **Send automatically**: tokens send as a person would.
 
