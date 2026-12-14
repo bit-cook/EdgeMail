@@ -33,8 +33,6 @@ import type {
 	Alias,
 	AuditEntry,
 	BackupData,
-	DirectoryUser,
-	DirectoryUsers,
 	Domain,
 	DomainHealth,
 	EmailEventSetupStatus,
@@ -56,27 +54,13 @@ import { Label } from "~/components/ui/label";
 import { TooltipProvider } from "~/components/ui/tooltip";
 import { apiFetch, apiFileUrl, queryKeys, useMe } from "~/lib/api";
 import { formatFullDate, formatRelativeShort, formatSize } from "~/lib/format";
+import { Section, adminKeys, useInvalidateAll } from "~/components/admin/shared";
 import { cn } from "~/lib/utils";
 import type { Route } from "./+types/admin";
 
 export function meta(_: Route.MetaArgs) {
-	return [{ title: "Manage mailboxes - Mail" }];
+	return [{ title: "Administration - EdgeMail" }];
 }
-
-const adminKeys = {
-	domains: ["admin", "domains"] as const,
-	mailboxes: ["admin", "mailboxes"] as const,
-	members: (id: string) => ["admin", "members", id] as const,
-	aliases: (id: string) => ["admin", "aliases", id] as const,
-	backups: (id: string) => ["admin", "backups", id] as const,
-	audit: (query: string) => ["admin", "audit", query] as const,
-	users: ["admin", "users"] as const,
-	health: ["admin", "health"] as const,
-	systemHealth: ["admin", "system-health"] as const,
-	jobs: ["admin", "jobs"] as const,
-	events: ["admin", "events"] as const,
-	setup: ["admin", "setup"] as const,
-};
 
 /** Admin screen: domains this install serves, mailboxes on them, and who can open each. */
 export default function AdminPage() {
@@ -106,41 +90,31 @@ export default function AdminPage() {
 							<ArrowLeft className="size-5" />
 						</Link>
 					</Button>
-					<h1 className="text-xl">{t("Manage mailboxes")}</h1>
+					<h1 className="text-xl">{t("Administration")}</h1>
 					<span className="text-muted-foreground ml-auto text-sm">{me.email}</span>
 				</header>
-				<main className="mx-auto flex max-w-4xl flex-col gap-6 px-4 pb-16">
-					<SetupSection />
-					<DomainsSection />
-					<MailboxesSection />
-					<UsersSection />
-					<OperationsSection />
-					<DeliveryEventsSection />
-					<BackupSection />
-					<AuditSection />
-				</main>
+			<main className="mx-auto flex max-w-5xl flex-col gap-6 px-4 pb-16">
+				<div className="grid gap-4 sm:grid-cols-2">
+					<Link to="/admin/mailboxes" className="rounded-2xl bg-mail-surface p-5 shadow-xs transition hover:-translate-y-0.5 hover:shadow-md">
+						<Inbox className="mb-3 size-6 text-primary" aria-hidden />
+						<h2 className="text-base font-medium">{t("Mailbox management")}</h2>
+						<p className="text-muted-foreground mt-1 text-sm">{t("Create and manage domains, mailboxes, aliases, members and backups.")}</p>
+					</Link>
+					<Link to="/admin/users" className="rounded-2xl bg-mail-surface p-5 shadow-xs transition hover:-translate-y-0.5 hover:shadow-md">
+						<Users className="mb-3 size-6 text-primary" aria-hidden />
+						<h2 className="text-base font-medium">{t("User management")}</h2>
+						<p className="text-muted-foreground mt-1 text-sm">{t("Create accounts, reset passwords, control access and assign administrators.")}</p>
+					</Link>
+				</div>
+				<SetupSection />
+				<OperationsSection />
+				<DeliveryEventsSection />
+				<BackupSection />
+				<AuditSection />
+			</main>
 			</div>
 		</TooltipProvider>
 	);
-}
-
-function Section({ title, icon: Icon, children }: { title: string; icon: typeof Globe; children: React.ReactNode }) {
-	return (
-		<section className="rounded-2xl bg-mail-surface p-5 shadow-xs">
-			<h2 className="mb-4 flex items-center gap-2 text-base font-medium">
-				<Icon className="size-5 text-muted-foreground" aria-hidden /> {title}
-			</h2>
-			{children}
-		</section>
-	);
-}
-
-function useInvalidateAll() {
-	const queryClient = useQueryClient();
-	return () => {
-		queryClient.invalidateQueries({ queryKey: ["admin"] });
-		queryClient.invalidateQueries({ queryKey: queryKeys.me });
-	};
 }
 
 // ---- Domains -----------------------------------------------------------------
@@ -225,7 +199,7 @@ function SetupSection() {
 	);
 }
 
-function DomainsSection() {
+export function DomainsSection() {
 	const { t } = useI18n();
 	const { data: domains } = useQuery({ queryKey: adminKeys.domains, queryFn: () => apiFetch<Domain[]>("/admin/domains") });
 	const { data: mailboxes } = useQuery({ queryKey: adminKeys.mailboxes, queryFn: () => apiFetch<Mailbox[]>("/admin/mailboxes") });
@@ -354,7 +328,7 @@ function DomainsSection() {
 
 // ---- Mailboxes ---------------------------------------------------------------
 
-function MailboxesSection() {
+export function MailboxesSection() {
 	const { t } = useI18n();
 	const { data: domains } = useQuery({ queryKey: adminKeys.domains, queryFn: () => apiFetch<Domain[]>("/admin/domains") });
 	const { data: mailboxes } = useQuery({ queryKey: adminKeys.mailboxes, queryFn: () => apiFetch<Mailbox[]>("/admin/mailboxes") });
@@ -367,7 +341,14 @@ function MailboxesSection() {
 	const [deleting, setDeleting] = useState<Mailbox | null>(null);
 	const [renaming, setRenaming] = useState<string | null>(null);
 	const [newName, setNewName] = useState("");
+	const [search, setSearch] = useState("");
+	const [filterDomain, setFilterDomain] = useState("");
 	const chosenDomain = domain || domains?.[0]?.domain || "";
+	const filtered = (mailboxes ?? []).filter((mailbox) => {
+		const query = search.trim().toLowerCase();
+		const matchesQuery = !query || mailbox.address.toLowerCase().includes(query) || mailbox.displayName.toLowerCase().includes(query);
+		return matchesQuery && (!filterDomain || mailbox.domain === filterDomain);
+	});
 
 	const create = useMutation({
 		mutationFn: () =>
@@ -412,9 +393,27 @@ function MailboxesSection() {
 			<p className="text-muted-foreground mb-4 text-sm">
 				{t("A mailbox's Advanced page holds its API tokens, webhooks, imports, backup schedule and update status.")}
 			</p>
+			<div className="mb-3 flex flex-wrap gap-2">
+				<Input
+					value={search}
+					onChange={(event) => setSearch(event.target.value)}
+					placeholder={t("Search mailboxes")}
+					aria-label={t("Search mailboxes")}
+					className="h-9 min-w-48 flex-1"
+				/>
+				<select
+					value={filterDomain}
+					onChange={(event) => setFilterDomain(event.target.value)}
+					aria-label={t("Filter by domain")}
+					className="h-9 rounded-lg border bg-transparent px-2 text-sm"
+				>
+					<option value="">{t("All domains")}</option>
+					{domains?.map((entry) => <option key={entry.domain} value={entry.domain}>{entry.domain}</option>)}
+				</select>
+			</div>
 			<ul className="mb-6 divide-y rounded-lg border">
-				{mailboxes?.length === 0 && <li className="text-muted-foreground p-3 text-sm">{t("No mailboxes yet.")}</li>}
-				{mailboxes?.map((m) => (
+				{filtered.length === 0 && <li className="text-muted-foreground p-3 text-sm">{t("No mailboxes match.")}</li>}
+				{filtered.map((m) => (
 					<li key={m.id} className="text-sm">
 						<div className="flex items-center gap-2 p-3">
 							<button
@@ -902,67 +901,6 @@ function MailboxBackups({ mailbox }: { mailbox: Mailbox }) {
 
 // ---- People and administrators ----------------------------------------------
 
-function UsersSection() {
-	const { t } = useI18n();
-	const queryClient = useQueryClient();
-	const { data } = useQuery({ queryKey: adminKeys.users, queryFn: () => apiFetch<DirectoryUsers>("/admin/users") });
-	const refresh = () => void queryClient.invalidateQueries({ queryKey: adminKeys.users });
-	const grant = useMutation({
-		mutationFn: (email: string) => apiFetch(`/admin/users/${encodeURIComponent(email)}/admin`, { method: "POST" }),
-		onSuccess: () => {
-			toast(t("Administrator added."));
-			refresh();
-		},
-		onError: (err) => toast.error(err.message),
-	});
-	const revoke = useMutation({
-		mutationFn: (email: string) => apiFetch(`/admin/users/${encodeURIComponent(email)}/admin`, { method: "DELETE" }),
-		onSuccess: () => {
-			toast(t("Administrator removed."));
-			refresh();
-		},
-		onError: (err) => toast.error(err.message),
-	});
-	return (
-		<Section title={t("People")} icon={Users}>
-			<p className="text-muted-foreground mb-4 text-sm">
-				{t("Everyone with a mailbox role, an administrator entry, an API token or personal extension settings. An administrator manages every domain, mailbox and member.")} <code>ADMIN_EMAILS</code> {t("entries stay administrators.")}
-			</p>
-			<ul className="divide-y rounded-lg border">
-				{!data?.users.length && <li className="text-muted-foreground p-3 text-sm">{t("No people yet.")}</li>}
-				{data?.users.map((user: DirectoryUser) => (
-					<li key={user.email} className="flex flex-wrap items-start gap-3 p-3 text-sm">
-						<div className="min-w-0 flex-1">
-							<div className="flex flex-wrap items-center gap-2">
-								<span className="truncate font-medium">{user.email}</span>
-								{user.bootstrapAdmin && <span className="rounded-full bg-muted px-2 py-0.5 text-xs">ADMIN_EMAILS</span>}
-								{user.isAdmin && !user.bootstrapAdmin && <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary">{t("Administrator")}</span>}
-							</div>
-							<p className="mt-1 text-xs text-muted-foreground">
-								{user.mailboxes.length === 0
-									? t("No mailboxes.")
-									: user.mailboxes.map((mailbox) => `${mailbox.displayName} (${t(mailbox.role)})`).join(", ")}
-								{user.tokenCount > 0 && t(" · {count} API tokens", { count: user.tokenCount })}
-								{user.lastTokenUsedAt && t(" · last used {time}", { time: formatRelativeShort(user.lastTokenUsedAt) })}
-							</p>
-						</div>
-						{!user.bootstrapAdmin && (
-							<Button
-								variant="outline"
-								size="sm"
-								disabled={grant.isPending || revoke.isPending}
-								onClick={() => (user.isAdmin ? revoke.mutate(user.email) : grant.mutate(user.email))}
-							>
-								{user.isAdmin ? t("Remove administrator") : t("Make administrator")}
-							</Button>
-						)}
-					</li>
-				))}
-			</ul>
-		</Section>
-	);
-}
-
 // ---- Backup and restore ------------------------------------------------------
 
 // ---- Operations --------------------------------------------------------------
@@ -1382,6 +1320,13 @@ const AUDIT_LABELS: Record<AuditEntry["action"], string> = {
 	"admin.failed": "An admin request failed",
 	"admin.granted": "Added an administrator",
 	"admin.revoked": "Removed an administrator",
+	"user.created": "Created a user account",
+	"user.updated": "Updated a user account",
+	"user.deleted": "Deleted a local user account",
+	"user.password_reset": "Reset a user password",
+	"invite.created": "Created an invitation",
+	"invite.revoked": "Revoked an invitation",
+	"invite.used": "Used an invitation",
 	"events.subscribed": "Subscribed sending domains to delivery events",
 	"events.unsubscribed": "Removed a domain's delivery-event subscription",
 };

@@ -74,7 +74,7 @@ export function AccountSwitcher({ me, current }: { me: Me; current: MailboxAcces
 					<>
 						<DropdownMenuSeparator />
 						<DropdownMenuItem onSelect={() => navigate("/admin")}>
-							<Settings className="size-4" /> {t("Manage mailboxes")}
+							<Settings className="size-4" /> {t("Administration")}
 						</DropdownMenuItem>
 					</>
 				)}
@@ -82,7 +82,7 @@ export function AccountSwitcher({ me, current }: { me: Me; current: MailboxAcces
 				<DropdownMenuItem onSelect={() => navigate("/account")}>
 					<UserRound className="size-4" /> {t("Account")}
 				</DropdownMenuItem>
-				<DropdownMenuItem onSelect={() => void signOut()}>
+				<DropdownMenuItem onSelect={() => void signOut(me.authMethod === "access")}>
 					<LogOut className="size-4" /> {t("Sign out")}
 				</DropdownMenuItem>
 			</DropdownMenuContent>

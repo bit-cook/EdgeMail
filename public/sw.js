@@ -196,9 +196,9 @@ sw.addEventListener("fetch", (event) => {
 
 	if (request.mode === "navigate") {
 		if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/cdn-cgi/")) return;
-		// The public login link must reach Cloudflare Access as a real navigation.
-		// Intercepting it can replay a cached shell and make the button appear inert.
-		if (url.pathname === "/mail") return;
+		// Public login links must reach Cloudflare Access as real navigations.
+		// Intercepting them can replay a cached shell and make the buttons appear inert.
+		if (url.pathname === "/mail" || url.pathname.startsWith("/access/")) return;
 		event.respondWith(handleNavigation(event));
 	} else if (url.pathname.startsWith("/assets/")) {
 		event.respondWith(handleAsset(request));

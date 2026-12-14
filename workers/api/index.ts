@@ -15,6 +15,7 @@ import {
 	type ContactGroup,
 	type ContactGroupSummary,
 	type CreateApiTokenResponse,
+	type CreateInviteResponse,
 	type DomainHealth,
 	type DirectoryUsers,
 	type DraftDetail,
@@ -71,6 +72,8 @@ import {
 	type AnalyticsResponse,
 } from "../../shared/analytics";
 import { authenticateRequest, canUseMailbox, hashTokenSecret, hasScope, isAdminEmail, isAdminForMailboxes, isAdminRequest, isAgent, newTokenSecret, TOKEN_PREFIX } from "../auth/principal";
+import { hashInviteCode, hashPassword, newInviteCode } from "../auth/password";
+import { adminEmails } from "../auth/access";
 import { exportEmlZip, exportFilename, exportMbox, exportMessageBytes } from "../email/export";
 import { createZip, uniqueNames, type ZipEntry } from "../email/zip";
 import { mailboxAiRoutes } from "../../extensions/ai/routes";
@@ -115,6 +118,25 @@ const CatchAllBody = z.object({ mailboxId: z.string().min(1).max(100).nullable()
 const SetMemberBody = z.object({ email: addressSchema, role: z.enum(["owner", "member", "viewer"]) });
 const MailboxMemberBody = z.object({ role: z.enum(["owner", "member", "viewer"]) });
 const DisplayNameBody = z.object({ displayName: z.string().trim().min(1).max(100) });
+const UserPassword = z.string().min(8, "Use at least 8 characters").max(200);
+const CreateUserBody = z.object({
+	email: addressSchema,
+	displayName: z.string().trim().max(100).default(""),
+	password: UserPassword.optional(),
+	isAdmin: z.boolean().optional(),
+});
+const UpdateUserBody = z
+	.object({
+		displayName: z.string().trim().max(100).optional(),
+		password: UserPassword.optional(),
+		status: z.enum(["active", "disabled"]).optional(),
+		isAdmin: z.boolean().optional(),
+	})
+	.refine((body) => body.displayName !== undefined || body.password !== undefined || body.status !== undefined || body.isAdmin !== undefined, "Nothing to update");
+const CreateInviteBody = z.object({
+	email: addressSchema.optional(),
+	expiresInDays: z.number().int().min(1).max(30).default(7),
+});
 const ListThreadsQuery = z.object({
 	label: z.string().min(1).max(100).default("INBOX"),
 	/** A Gmail-style search; when present, `label` is ignored. */
@@ -678,6 +700,7 @@ api.get("/me", async (c) => {
 		email: identity.email,
 		// What the /api/me caller itself may administer (a token needs the admin scope).
 		isAdmin,
+		authMethod: identity.kind === "user" ? identity.method : "token",
 		mailboxes: mailboxes.map((mailbox) => ({
 			...mailbox,
 			trackingByDefault: addressInDomains(mailbox.address, c.env.TRACK_BY_DEFAULT_DOMAINS),
@@ -792,6 +815,58 @@ admin.post("/events/subscribe", async (c) => {
 // The people the directory knows about, and the registry-backed admins.
 admin.get("/users", async (c) => c.json<DirectoryUsers>({ users: await getRegistry(c.env).directoryUsers() }));
 
+admin.post("/users", async (c) => {
+	const body = await parseBody(c.req.raw, CreateUserBody);
+	const email = normalizeAddress(body.email);
+	const registry = getRegistry(c.env);
+	if (await registry.getUser(email)) throw new HttpError(409, "A local account already exists for this email");
+	await registry.ensureUser(email, body.displayName);
+	if (body.password) await registry.setUserPassword(email, await hashPassword(body.password));
+	if (body.isAdmin) await registry.grantAdmin(email, c.get("identity").email);
+	await audit(c, "user.created", email, { isAdmin: body.isAdmin ?? false, hasPassword: !!body.password });
+	return c.json({ email }, 201);
+});
+
+admin.patch("/users/:email", async (c) => {
+	const body = await parseBody(c.req.raw, UpdateUserBody);
+	const email = normalizeAddress(c.req.param("email"));
+	if (!isValidAddress(email)) throw new HttpError(400, "Invalid email address");
+	const registry = getRegistry(c.env);
+	await registry.ensureUser(email);
+	let passwordReset = false;
+	if (body.password !== undefined) {
+		await registry.setUserPassword(email, await hashPassword(body.password));
+		await registry.deleteUserSessions(email);
+		passwordReset = true;
+	}
+	if (body.displayName !== undefined || body.status !== undefined) {
+		await registry.setUserProfile(email, { displayName: body.displayName, status: body.status });
+	}
+	if (body.status === "disabled") await registry.deleteUserSessions(email);
+	if (body.isAdmin === true) await registry.grantAdmin(email, c.get("identity").email);
+	if (body.isAdmin === false) unwrap(await registry.revokeAdmin(email));
+	await audit(c, passwordReset ? "user.password_reset" : "user.updated", email, {
+		...(body.displayName !== undefined ? { displayName: body.displayName } : {}),
+		...(body.status !== undefined ? { status: body.status } : {}),
+		...(body.isAdmin !== undefined ? { isAdmin: body.isAdmin } : {}),
+	});
+	return c.json({ ok: true });
+});
+
+admin.delete("/users/:email", async (c) => {
+	const email = normalizeAddress(c.req.param("email"));
+	if (!isValidAddress(email)) throw new HttpError(400, "Invalid email address");
+	const identity = c.get("identity");
+	if (identity.kind === "user" && identity.method === "password" && identity.email === email) {
+		throw new HttpError(409, "You cannot delete the account you are currently signed in with");
+	}
+	const registry = getRegistry(c.env);
+	if (!(await registry.deleteUser(email))) throw new HttpError(404, "Local account not found");
+	if (!adminEmails(c.env).has(email)) unwrap(await registry.revokeAdmin(email));
+	await audit(c, "user.deleted", email);
+	return c.body(null, 204);
+});
+
 admin.post("/users/:email/admin", async (c) => {
 	const email = normalizeAddress(c.req.param("email"));
 	if (!isValidAddress(email)) throw new HttpError(400, "Invalid email address");
@@ -804,6 +879,28 @@ admin.delete("/users/:email/admin", async (c) => {
 	const email = normalizeAddress(c.req.param("email"));
 	unwrap(await getRegistry(c.env).revokeAdmin(email));
 	await audit(c, "admin.revoked", email);
+	return c.body(null, 204);
+});
+
+admin.get("/invites", async (c) => c.json(await getRegistry(c.env).listInvites()));
+
+admin.post("/invites", async (c) => {
+	const body = await parseBody(c.req.raw, CreateInviteBody);
+	const code = newInviteCode();
+	const invite = await getRegistry(c.env).createInvite({
+		codeHash: await hashInviteCode(code),
+		email: body.email ? normalizeAddress(body.email) : null,
+		createdBy: c.get("identity").email,
+		expiresAt: Date.now() + body.expiresInDays * 24 * 60 * 60 * 1000,
+	});
+	await audit(c, "invite.created", invite.id, { email: invite.email, expiresAt: invite.expiresAt });
+	return c.json<CreateInviteResponse>({ code, invite }, 201);
+});
+
+admin.delete("/invites/:id", async (c) => {
+	const id = c.req.param("id");
+	if (!(await getRegistry(c.env).revokeInvite(id))) throw new HttpError(404, "Invitation not found");
+	await audit(c, "invite.revoked", id);
 	return c.body(null, 204);
 });
 

@@ -80,12 +80,14 @@ export default function Home() {
 				</div>
 			) : (
 				<div className="flex max-w-md flex-col items-center gap-3">
-					<p className="text-sm text-muted-foreground">{t("Log in with your Cloudflare Access account to open your mailbox.")}</p>
+					<p className="text-sm text-muted-foreground">{t("Log in with your email and password, or use Cloudflare Access.")}</p>
 					<Button asChild size="lg" className="rounded-full px-6">
-						{/* A full document navigation is required so Cloudflare Access sees /mail. */}
-						<a href="/mail">{t("Log in to EdgeMail")}</a>
+						<Link to="/login">{t("Log in with email")}</Link>
 					</Button>
-					<p className="text-xs text-muted-foreground">{t("Protected by Cloudflare Access")}</p>
+					<Button variant="outline" asChild className="rounded-full px-6">
+						<a href="/access/login">{t("Log in with Cloudflare Access")}</a>
+					</Button>
+					<p className="text-xs text-muted-foreground">{t("Protected by encrypted session cookies")}</p>
 				</div>
 			)}
 		</main>

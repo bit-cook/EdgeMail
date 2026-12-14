@@ -41,9 +41,13 @@ export interface MailboxAccess extends Mailbox {
 	trackingByDefault?: boolean;
 }
 
+export type AuthMethod = "password" | "access" | "dev" | "token";
+
 export interface Me {
 	email: string;
 	isAdmin: boolean;
+	/** How this request authenticated; browsers use password or Access. */
+	authMethod: AuthMethod;
 	/** Mailboxes this user may open, sorted by domain then address. */
 	mailboxes: MailboxAccess[];
 }
@@ -123,6 +127,13 @@ export const AUDIT_ACTIONS = [
 	"admin.failed",
 	"admin.granted",
 	"admin.revoked",
+	"user.created",
+	"user.updated",
+	"user.deleted",
+	"user.password_reset",
+	"invite.created",
+	"invite.revoked",
+	"invite.used",
 	"events.subscribed",
 	"events.unsubscribed",
 ] as const;
@@ -459,15 +470,50 @@ export interface Member {
 }
 
 /** One person the directory knows about, for the admin user list. */
+export interface LocalUserAccount {
+	displayName: string;
+	status: "active" | "disabled";
+	hasPassword: boolean;
+	createdAt: number;
+	updatedAt: number;
+	lastLoginAt: number | null;
+}
+
 export interface DirectoryUser {
 	email: string;
 	isAdmin: boolean;
 	/** An `ADMIN_EMAILS` entry; deployment configuration, not revocable in the app. */
 	bootstrapAdmin: boolean;
+	/** Local sign-in account, or null when the directory only knows a mailbox role. */
+	localAccount: LocalUserAccount | null;
 	mailboxes: { id: string; address: string; displayName: string; role: MailboxRole }[];
 	/** Active (not revoked) API tokens. */
 	tokenCount: number;
 	lastTokenUsedAt: number | null;
+}
+
+export interface ManagedUserInput {
+	email: string;
+	displayName?: string;
+	password?: string;
+	status?: "active" | "disabled";
+	isAdmin?: boolean;
+}
+
+export interface Invite {
+	id: string;
+	email: string | null;
+	createdBy: string;
+	createdAt: number;
+	expiresAt: number;
+	usedAt: number | null;
+	usedBy: string | null;
+	revokedAt: number | null;
+}
+
+export interface CreateInviteResponse {
+	code: string;
+	invite: Invite;
 }
 
 export interface DirectoryUsers {

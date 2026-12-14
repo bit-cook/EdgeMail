@@ -200,9 +200,9 @@ export function useOfflineSync(mailboxId: string, live: string): void {
 
 /**
  * Leaves this browser ready for the next person: no saved mail, no cached owner,
- * and no live Web Push registration. Then hands off to Access sign-out.
+ * and no live Web Push registration. Then clears the local session (and Access when requested).
  */
-export async function signOut(): Promise<void> {
+export async function signOut(access = false): Promise<void> {
 	if (swSupported()) {
 		await setOfflineMail(false).catch(() => {});
 		const meta = await caches.open(META_CACHE).catch(() => null);
@@ -211,8 +211,8 @@ export async function signOut(): Promise<void> {
 			await meta.delete(PUSH_MAILBOXES).catch(() => {});
 		}
 		try {
-			const reg = await navigator.serviceWorker.ready;
-			const sub = await reg.pushManager.getSubscription();
+			const reg = await navigator.serviceWorker.getRegistration();
+			const sub = reg ? await reg.pushManager.getSubscription() : null;
 			if (sub) {
 				// Best effort: even if the server cannot be told, unsubscribing stops delivery.
 				await apiFetch("/push/subscription/remove", {
@@ -225,7 +225,17 @@ export async function signOut(): Promise<void> {
 			// No push support, or no ready worker: nothing else to clear.
 		}
 	}
-	window.location.href = "/cdn-cgi/access/logout";
+	try {
+		await fetch("/auth/logout", {
+			method: "POST",
+			credentials: "same-origin",
+			headers: { "content-type": "application/json" },
+			body: JSON.stringify({ access }),
+		});
+	} catch {
+		// The local cookie is HttpOnly; navigating to the login page still ends the UI session.
+	}
+	window.location.href = access ? "/cdn-cgi/access/logout" : "/login";
 }
 
 // ---- Notifications --------------------------------------------------------------------

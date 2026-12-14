@@ -12,7 +12,8 @@ EdgeMail is a self-hosted, Gmail-style webmail that runs entirely on your own Cl
 
 - Chinese by default, with Chinese / English switching in the Language extension
 - EdgeMail branding and a Chinese public landing page
-- Cloudflare Access sign-in fix
+- Invitation-only email and password accounts, with Cloudflare Access as an administrator fallback
+- Separate mailbox management (`/admin/mailboxes`) and user management (`/admin/users`) pages
 - Settings-page scrolling fix
 - Administrators go straight to the admin page after sign-in
 - Resend extension: send through a personal Resend API key; a Full access key can configure the inbound webhook automatically, with secrets encrypted per user
@@ -23,7 +24,7 @@ EdgeMail is a self-hosted, Gmail-style webmail that runs entirely on your own Cl
 - **Receive** with [Email Routing](https://developers.cloudflare.com/email-routing/), **send** with [Email Service](https://developers.cloudflare.com/email-service/) or the Resend extension.
 - **Each mailbox** lives in its own SQLite-backed [Durable Object](https://developers.cloudflare.com/durable-objects/). Raw messages and attachments are stored in [R2](https://developers.cloudflare.com/r2/).
 - **Many users, many domains.** Admins add domains and mailboxes and grant people access. Each user switches between the mailboxes they are allowed to open, as an owner, a member or a read-only viewer. A mailbox can answer at **aliases** with their own display name, and each person can keep their own signature, alias Reply-To and default From. A domain can send unknown addresses to a **catch-all** mailbox.
-- **Sign-in** uses [Cloudflare Access](https://developers.cloudflare.com/cloudflare-one/policies/access/). The Worker verifies every request's Access token itself and enforces per-mailbox permissions.
+- **Sign-in** supports email and password accounts. Registration is invitation-only; [Cloudflare Access](https://developers.cloudflare.com/cloudflare-one/policies/access/) protects only the login callback and remains an administrator fallback.
 - **One hostname, many mail domains.** A deployment serves one hostname and admins add as many mail domains as they need. Admins are global to the deployment; a mailbox role limits that one mailbox.
 
 ## What the Deploy button sets up
@@ -39,14 +40,15 @@ It cannot finish a mail service on its own. The domain, Access policy and mail r
 | Durable Objects and migrations | Yes |
 | `edgemail-email-events` and its dead-letter queue | Yes |
 | Hourly backup cron | Yes |
-| Cloudflare Access application and policy | No. Enable one-click Access or create an application, then set `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD`. |
+| Cloudflare Access application and policy | No. Protect only `/access` and `/access/*`, then set `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD`. |
 | Administrator list | Set `ADMIN_EMAILS` when prompted, or as a secret. |
 | Encryption and tracking secrets | `ENCRYPTION_KEY` is requested; `TRACKING_SECRET` is optional. |
 | Email Routing and MX/catch-all | No. Enable it for the domain and point the catch-all at the Worker. |
 | Email Service onboarding | No. Enable it for each sending domain. |
-| First domain and mailbox | No. Add them under `/admin`. |
+| First domain and mailbox | No. Add them under `/admin/mailboxes`. |
+| Local accounts and invitations | No. An administrator creates them under `/admin/users`. |
 | Provider delivery events | Optional. Set `EVENTS_SETUP_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`, then use **Delivery events** under `/admin`. |
-| Open Tracking Access bypass | Optional. Add a bypass for `/t/*` and `/c/*`. |
+| Open Tracking Access bypass | Not needed with the recommended path-scoped setup; only add one for `/t/*` and `/c/*` if you protect the whole hostname. |
 
 After deployment, open `/admin`. The **Setup** checklist shows each remaining step and whether real mail has arrived or gone out. [Deploying](docs/deploying.md) has the full runbook.
 

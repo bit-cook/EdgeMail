@@ -10,7 +10,7 @@ https://mail.example.com/mcp
 
 ## 认证
 
-MCP 请求需要 Cloudflare Access 会话，或使用应用 API Token。
+MCP 请求需要本地浏览器会话（邮箱 + 密码登录，或 Access 回调转换），或使用应用 API Token。推荐 Access 只保护 `/access/*`，此时命令行客户端可直接携带 API Token 访问 `/mcp`。
 
 推荐为每个客户端创建独立 API Token，并只授予必要权限：
 

@@ -5,7 +5,7 @@ test("aliases, catch-all, and sending from an alias", async ({ page, request, ma
 	const alias = `alias-${crypto.randomUUID().slice(0, 6)}@${mailbox.domain}`;
 	const local = alias.split("@")[0]!;
 
-	await page.goto("/admin");
+	await page.goto("/admin/mailboxes");
 	const domainsSection = page.locator("section").filter({ has: page.getByRole("heading", { name: "Domains", exact: true }) });
 	const mailboxesSection = page.locator("section").filter({ has: page.getByRole("heading", { name: "Mailboxes", exact: true }) });
 	const mailboxRow = mailboxesSection.getByRole("listitem").filter({ hasText: mailbox.address });

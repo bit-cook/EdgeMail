@@ -8,6 +8,10 @@ import { startFakeLlm } from "./fake-llm";
  */
 export default async function globalSetup(config: FullConfig) {
 	const llm = await startFakeLlm();
+	const teardown = () => new Promise<void>((resolve) => llm.close(() => resolve()));
+	// The sandbox-safe E2E mode disables Vite's dependency optimizer, so there
+	// are no optimized dependencies to warm up and no reload to wait for.
+	if (process.env.E2E_NO_OPTIMIZE === "1") return teardown;
 	const { baseURL, launchOptions } = config.projects[0]!.use;
 	const browser = await chromium.launch(launchOptions);
 	const page = await browser.newPage({ baseURL });
@@ -17,5 +21,5 @@ export default async function globalSetup(config: FullConfig) {
 		await page.waitForTimeout(1500);
 	}
 	await browser.close();
-	return () => new Promise<void>((resolve) => llm.close(() => resolve()));
+	return teardown;
 }

@@ -1,10 +1,11 @@
-import type { Scope } from "../../shared/api";
+import type { AuthMethod, Scope } from "../../shared/api";
 import { ALL_SCOPES } from "../../shared/api";
 import { normalizeAddress } from "../../shared/address";
 import { tokensMatch } from "../lib/crypto";
 import { HttpError } from "../lib/http";
 import { getRegistry } from "../registry/RegistryDO";
 import { adminEmails, authenticate } from "./access";
+import { readSession } from "./session";
 
 /**
  * Who is making this request, and what they may do.
@@ -21,7 +22,7 @@ export type { Scope };
 const LAST_USED_INTERVAL_MS = 60_000;
 
 export type Principal =
-	| { kind: "user"; email: string; isAdmin: boolean }
+	| { kind: "user"; email: string; isAdmin: boolean; method: Exclude<AuthMethod, "token"> }
 	| {
 			kind: "token";
 			tokenId: string;
@@ -65,6 +66,8 @@ function splitToken(provided: string): { id: string; secret: string } | null {
 export async function authenticateRequest(request: Request, env: Env): Promise<Principal> {
 	const header = request.headers.get("authorization") ?? "";
 	if (!header.toLowerCase().startsWith("bearer ")) {
+		const session = await readSession(request, env);
+		if (session) return { kind: "user", email: session.email, isAdmin: await isAdminEmail(env, session.email), method: "password" };
 		const identity = await authenticate(request, env);
 		return { kind: "user", ...identity };
 	}

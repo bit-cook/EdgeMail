@@ -9,9 +9,9 @@
 ## By hand
 
 1. `npx wrangler r2 bucket create edgemail`, then `pnpm run deploy`.
-2. **Protect it with Access.** Enable [one-click Access](https://developers.cloudflare.com/changelog/post/2025-10-03-one-click-access-for-workers/) on the Worker, then set the secrets `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD` (`npx wrangler secret put ACCESS_AUD`, or in the dashboard) from the values it shows. Until both are set, the API refuses every request.
-3. Set the secret `ADMIN_EMAILS` to the people who bootstrap administration (comma-separated), and `ENCRYPTION_KEY` to a long random string (`openssl rand -base64 32`). It encrypts the AI provider keys people save and seals the webhook signing secrets; without it the AI Assistant only offers Workers AI and webhooks can't be created. Changing it later makes saved keys and webhook secrets unreadable, and people are asked to enter them again (rotate each webhook's secret). Administrators are global: they manage every domain, mailbox and member. `ADMIN_EMAILS` is the bootstrap and the app cannot revoke it; an existing administrator can grant or revoke additional administrators in `/admin` → **People**. A mailbox owner can manage that mailbox's members in Settings, and an administrator can rename a mailbox in *Manage mailboxes*.
-4. Optional: to use the [MCP endpoint](mcp.md) from a command-line AI client, create an API token in **Advanced → API tokens** and give clients the bearer token. If Access protects the app, the client also needs an Access service token and a **Service Auth** policy for it, because Access checks the request first. The legacy `MCP_TOKEN` (with `MCP_USER_EMAIL`) still works for older clients, but API tokens are preferred because they carry scopes and mailboxes. Leave both unset to disable token access.
+2. **Set up sign-in.** Create the first local administrator through `/admin` while using local development, or protect only `/access` and `/access/*` with [Cloudflare Access](https://developers.cloudflare.com/changelog/post/2025-10-03-one-click-access-for-workers/) and set `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD` (`npx wrangler secret put ACCESS_AUD`, or in the dashboard). Email/password sign-in and invitation-only registration do not require Access; Access remains available as an administrator fallback. The Worker validates the local session itself and only reads Access JWTs on the protected callback.
+3. Set the secret `ADMIN_EMAILS` to the people who bootstrap administration (comma-separated), and `ENCRYPTION_KEY` to a long random string (`openssl rand -base64 32`). It encrypts the AI provider keys people save and seals the webhook signing secrets; without it the AI Assistant only offers Workers AI and webhooks can't be created. Changing it later makes saved keys and webhook secrets unreadable, and people are asked to enter them again (rotate each webhook's secret). Administrators are global: they manage every domain, mailbox and member. `ADMIN_EMAILS` is the bootstrap and the app cannot revoke it; an existing administrator can grant or revoke additional administrators in `/admin/users`. A mailbox owner can manage that mailbox's members in Settings, and an administrator can rename a mailbox in `/admin/mailboxes`.
+4. Optional: to use the [MCP endpoint](mcp.md) from a command-line AI client, create an API token in **Advanced → API tokens** and give clients the bearer token. Browser sessions also work; a direct Access identity is only exchanged for a local session through `/access/callback`. The legacy `MCP_TOKEN` (with `MCP_USER_EMAIL`) still works for older clients, but API tokens are preferred because they carry scopes and mailboxes. Leave both unset to disable token access.
 5. Optional: to offer Open Tracking, set `TRACKING_SECRET` (any long random string) and follow [Open tracking and Access](#open-tracking-and-access) below.
 6. Only if you're migrating from agentic-inbox: set `IMPORT_TOKEN` to at least 32 random characters (`openssl rand -hex 32`). It enables `/internal/import`, which can create mailboxes and write mail into any of them. Leave it unset otherwise, and delete it once the migration is done.
 7. For each domain, enable **Email Routing** and add a catch-all rule that sends to this Worker. Mail to addresses that have no mailbox is rejected. If you give a domain a **catch-all mailbox** in *Manage mailboxes*, unknown addresses on it are delivered there instead; add the aliases you need on the same page.
@@ -22,7 +22,7 @@
 
 ## Updating
 
-The Deploy button and Workers Builds redeploy **your** default branch, so an install stays on the code it was deployed with until you update it. Pull the latest EdgeMail changes, then:
+A fork does not follow upstream on its own: the Deploy button and Workers Builds redeploy **your** default branch, so an install that never syncs stays on the release it started with. Sync the fork (GitHub's **Sync fork** button, or `gh repo sync <you>/EdgeMail --source Prastavna/cfw-mailbox`), then:
 
 ```bash
 git pull
@@ -35,13 +35,13 @@ Database changes are forward-only and apply themselves the first time each Durab
 - **`wrangler.jsonc` is part of the update.** A release that adds a Durable Object class changes the `migrations` list there; deploy the code and the config together. Taking one without the other fails at deploy time rather than later.
 - **Downgrading is not supported.** A migration that has run cannot be undone; restore from a backup instead ([Backups and export](#backups-and-export)).
 
-Releases are tagged `v<version>`, and the tag matches `package.json`, `shared/version.ts` and the newest `CHANGELOG.md` heading. `CHANGELOG.md` says what changed. A release whose body contains the invisible `<a name="edgemail:security"></a>` anchor is an **advisory** — a security fix, or a way mail could be lost — and gets a red dot and a warning in the panel, so use it sparingly. (GitHub strips HTML comments from rendered notes, so the anchor is used rather than a comment.)
+Releases are tagged `v<version>`, and the tag matches `package.json`, `shared/version.ts` and the newest `CHANGELOG.md` heading. `CHANGELOG.md` says what changed. A release whose body contains the invisible `<a name="cfw-mailbox:security"></a>` anchor is an **advisory** — a security fix, or a way mail could be lost — and gets a red dot and a warning in the panel, so use it sparingly. (GitHub strips HTML comments from rendered notes, so the anchor is used rather than a comment.)
 
 ## Update check
 
-`/api/health` reports the running `version`, and Advanced → **Update** (administrators only) shows it beside the latest [GitHub release](https://github.com/bit-cook/EdgeMail/releases). When a newer release exists, a dot appears beside Advanced in the sidebar; opening the page clears it for that release, whether or not you update.
+`/api/health` reports the running `version`, and Advanced → **Update** (administrators only) shows it beside the latest [GitHub release](https://github.com/Prastavna/cfw-mailbox/releases). When a newer release exists, a dot appears beside Advanced in the sidebar; opening the page clears it for that release, whether or not you update.
 
-The check is the only request the app makes for itself. It runs when an administrator loads the app and the cached answer is older than six hours, sends nothing but `User-Agent: edgemail/<version>`, and stores the answer in the registry Durable Object so every page load does not ask again. **Check again** skips the cache and asks GitHub now. Set `UPDATE_CHECK` to `off` in `wrangler.jsonc` to disable it and make no request at all; the panel then just shows the running version.
+The check is the only request the app makes for itself. It runs when an administrator loads the app and the cached answer is older than six hours, sends nothing but `User-Agent: EdgeMail/<version>`, and stores the answer in the registry Durable Object so every page load does not ask again. **Check again** skips the cache and asks GitHub now. Set `UPDATE_CHECK` to `off` in `wrangler.jsonc` to disable it and make no request at all; the panel then just shows the running version.
 
 A failed check is quiet: the page says the running version and offers to try again. It never blocks anything, and a failure is retried after ten minutes. A repository with no published release is not a failure — the panel says so and waits.
 
@@ -164,23 +164,11 @@ notifications and offline mail still work.
 | JSON request body | 1 MiB (a draft's HTML is capped at 300 KB) |
 | Mailbox database | about 9 GiB of the Durable Object's 10 GB; past that, new mail is bounced with "Mailbox is full" |
 
-New-mail notifications need no setup: the Worker makes its own VAPID keys and calls the browsers' push services (Google, Mozilla, Apple, Microsoft) directly. If Cloudflare Access protects the app, keep `/sw.js` and `/manifest.webmanifest` behind it like the rest; the browser fetches both with the Access cookie.
+New-mail notifications need no setup: the Worker makes its own VAPID keys and calls the browsers' push services (Google, Mozilla, Apple, Microsoft) directly. `/sw.js` and `/manifest.webmanifest` stay public so installed apps can update and receive pushes; API data remains protected by the local session or an API token.
 
 Request budgets use the [Workers rate limiting binding](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/): they're counted per Cloudflare location and approximate, a guard against runaway scripts rather than a quota. Change them under `ratelimits` in `wrangler.jsonc`. Attachments and raw messages live in R2 and don't count towards the database size; Settings → General shows both.
 
 Import uploads use R2's multipart API: the browser sends 8 MB parts to the Worker (at most 10 MB each), and the Worker hands them to R2 without buffering the whole file. A file can be 2 GB and 10,000 parts. A ZIP is different: it is read whole into the Worker to inflate one `.eml` at a time, so it is capped at 64 MB to stay inside the Worker's 128 MB memory. The uploaded file is deleted when the import finishes, fails or is cancelled. A job reads about 20 messages or 4 MiB per alarm run and continues on the next, so a large mbox doesn't hold a request open; pause, resume and cancel take effect between messages. Imported messages still count towards the mailbox database and R2 storage, and a full mailbox stops the job with an error rather than dropping mail silently.
-
-## Resend sending and receiving
-
-The Resend extension stores a personal API key per user. A sending-only key can send outbound mail. A Full access key can also create the `email.received` inbound webhook automatically. Verify the sending domain in Resend and add its SPF / DKIM records. For receiving, point the domain's MX records at Resend; use a subdomain if the root domain already receives mail elsewhere.
-
-The webhook address is:
-
-```text
-https://mail.example.com/internal/resend/inbound
-```
-
-If Cloudflare Access protects the app, add a **Bypass** policy for this path. The route still validates the Resend / Svix signature and the user's saved configuration.
 
 ## Open tracking and Access
 
@@ -188,7 +176,7 @@ Set `TRACKING_SECRET` (`openssl rand -base64 32`) to enable Open Tracking; witho
 
 The pixel must be reachable by recipients' mail clients, which cannot sign in:
 
-- If Access protects the app, add a **Bypass** policy for `/t/*` and `/c/*` on the same hostname. Verify that your Access setup allows path-scoped applications (one-click Access may not). If it doesn't, use a custom domain and keep the rest of the app protected.
+- The recommended Access application protects only `/access` and `/access/*`, so `/t/*` and `/c/*` are already public. If you protect the whole hostname instead, add a **Bypass** policy for `/t/*` and `/c/*`.
 - Free **Bot Fight Mode** applies to all traffic and cannot be path-exempted with a WAF Skip rule. Disable it for this zone, or use **Super Bot Fight Mode** with a custom rule that Skips `/t`.
 - Use the app's own domain for the pixel. A generic Cloudflare-provided hostname is less trusted and is more likely to be blocked by corporate mail gateways.
 

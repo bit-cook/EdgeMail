@@ -1,4 +1,5 @@
 import { api } from "./api";
+import { authRoutes } from "./auth/routes";
 import { importApi } from "./api/import";
 import { handleEmailEventBatch } from "./email/events";
 import { handleInbound } from "./email/inbound";
@@ -24,7 +25,9 @@ export function createWorker(fallback: Fallback) {
 			const response =
 				pathname === "/api" || pathname.startsWith("/api/")
 					? await api.fetch(request, env, ctx)
-					: pathname.startsWith("/t/")
+					: pathname.startsWith("/auth/") || pathname.startsWith("/access/")
+						? await authRoutes.fetch(request, env, ctx)
+						: pathname.startsWith("/t/")
 						? await handleTracking(request, env, ctx)
 						: pathname.startsWith("/c/")
 							? await handleClick(request, env, ctx)

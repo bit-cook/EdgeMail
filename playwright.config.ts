@@ -46,7 +46,7 @@ export default defineConfig({
 		url: `http://localhost:${PORT}/api/health`,
 		env: { E2E: "1" },
 		reuseExistingServer: !process.env.CI,
-		timeout: 120_000,
+		timeout: 300_000,
 		stdout: "ignore",
 		stderr: "pipe",
 	},

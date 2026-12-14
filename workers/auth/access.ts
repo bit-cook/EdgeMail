@@ -16,6 +16,7 @@ import { HttpError } from "../lib/http";
 export interface Identity {
 	email: string;
 	isAdmin: boolean;
+	method: "access" | "dev";
 }
 
 const jwksCache = new Map<string, JWTVerifyGetKey>();
@@ -47,7 +48,7 @@ const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
 
 export async function authenticate(request: Request, env: Env): Promise<Identity> {
 	const email = await resolveEmail(request, env);
-	return { email, isAdmin: adminEmails(env).has(email) };
+	return { email, isAdmin: adminEmails(env).has(email), method: (env.AUTH_MODE || "access") === "dev" ? "dev" : "access" };
 }
 
 async function resolveEmail(request: Request, env: Env): Promise<string> {

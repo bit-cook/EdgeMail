@@ -196,6 +196,51 @@ export const webhookDeliveries = sqliteTable(
  * Small per-person switches that aren't extension settings. `key` is a short
  * name the server owns; the value is opaque text.
  */
+/** Local password accounts. Mailbox roles and administrator grants stay in their own tables. */
+export const users = sqliteTable("users", {
+	email: text("email").primaryKey(),
+	displayName: text("display_name").notNull().default(""),
+	/** PBKDF2 encoded hash; null for accounts that only sign in through Access. */
+	passwordHash: text("password_hash"),
+	status: text("status", { enum: ["active", "disabled"] }).notNull().default("active"),
+	createdAt: integer("created_at").notNull(),
+	updatedAt: integer("updated_at").notNull(),
+	lastLoginAt: integer("last_login_at"),
+});
+
+/** Admin-issued invitation codes. Only a hash is stored; the code is shown once. */
+export const invites = sqliteTable(
+	"invites",
+	{
+		id: text("id").primaryKey(),
+		codeHash: text("code_hash").notNull().unique(),
+		/** Optional address the invitation is restricted to. */
+		email: text("email"),
+		createdBy: text("created_by").notNull(),
+		createdAt: integer("created_at").notNull(),
+		expiresAt: integer("expires_at").notNull(),
+		usedAt: integer("used_at"),
+		usedBy: text("used_by"),
+		revokedAt: integer("revoked_at"),
+	},
+	(t) => [index("idx_invites_created").on(t.createdAt)],
+);
+
+/** Hashed local session tokens. The raw token exists only in the HttpOnly cookie. */
+export const userSessions = sqliteTable(
+	"user_sessions",
+	{
+		id: text("id").primaryKey(),
+		userEmail: text("user_email").notNull(),
+		createdAt: integer("created_at").notNull(),
+		lastSeenAt: integer("last_seen_at").notNull(),
+		expiresAt: integer("expires_at").notNull(),
+		userAgent: text("user_agent"),
+		ip: text("ip"),
+	},
+	(t) => [index("idx_user_sessions_user").on(t.userEmail), index("idx_user_sessions_expiry").on(t.expiresAt)],
+);
+
 export const userFlags = sqliteTable(
 	"user_flags",
 	{
@@ -602,6 +647,46 @@ export const REGISTRY_MIGRATIONS: readonly Migration[] = [
 				expires_at INTEGER NOT NULL
 			);
 			CREATE INDEX idx_event_streams_user ON event_streams(user_email);
+		`,
+	},
+	{
+		version: 18,
+		name: "local accounts and sessions",
+		sql: `
+			-- Email/password accounts are independent of mailbox membership. A null
+			-- password hash means the account signs in through the Access callback.
+			CREATE TABLE users (
+				email TEXT PRIMARY KEY,
+				display_name TEXT NOT NULL DEFAULT '',
+				password_hash TEXT,
+				status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'disabled')),
+				created_at INTEGER NOT NULL,
+				updated_at INTEGER NOT NULL,
+				last_login_at INTEGER
+			);
+			CREATE TABLE user_sessions (
+				id TEXT PRIMARY KEY,
+				user_email TEXT NOT NULL,
+				created_at INTEGER NOT NULL,
+				last_seen_at INTEGER NOT NULL,
+				expires_at INTEGER NOT NULL,
+				user_agent TEXT,
+				ip TEXT
+			);
+			CREATE INDEX idx_user_sessions_user ON user_sessions(user_email);
+			CREATE INDEX idx_user_sessions_expiry ON user_sessions(expires_at);
+			CREATE TABLE invites (
+				id TEXT PRIMARY KEY,
+				code_hash TEXT NOT NULL UNIQUE,
+				email TEXT,
+				created_by TEXT NOT NULL,
+				created_at INTEGER NOT NULL,
+				expires_at INTEGER NOT NULL,
+				used_at INTEGER,
+				used_by TEXT,
+				revoked_at INTEGER
+			);
+			CREATE INDEX idx_invites_created ON invites(created_at);
 		`,
 	},
 ];

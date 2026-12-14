@@ -92,11 +92,11 @@ function isUnexpected(text: string): boolean {
 }
 
 export const test = base.extend<{ mailbox: TestMailbox; consoleErrors: string[]; englishUi: void }>({
-	// The public product defaults to Chinese; the existing E2E selectors use English labels.
+	// The product defaults to Chinese; the existing E2E selectors use English labels.
 	englishUi: [
 		async ({ page }, use) => {
 			await page.addInitScript(() => {
-				if (location.hostname === "localhost") localStorage.setItem("edgemail:language", "en");
+				if (location.hostname === "localhost") localStorage.setItem("cfw-mailbox:language", "en");
 			});
 			await use();
 		},

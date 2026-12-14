@@ -4,10 +4,21 @@
 
 ## 认证
 
-API 位于 `/api`，受 Cloudflare Access 保护。可使用：
+API 位于 `/api`，可使用：
 
-- Access 登录会话
-- Authorization Bearer API Token
+- 邮箱 + 密码登录后的 HttpOnly `cfw_session` 会话
+- Cloudflare Access 回调转换后的本地会话
+- `Authorization: Bearer` API Token
+
+注册必须提供管理员邀请码，不能公开注册。常用认证接口：
+
+```text
+POST /auth/login       { email, password }
+POST /auth/register    { email, password, code }
+POST /auth/logout      { access? }
+GET  /access/login
+GET  /access/callback
+```
 
 ```text
 Authorization: Bearer YOUR_API_TOKEN

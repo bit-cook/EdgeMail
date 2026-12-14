@@ -41,7 +41,7 @@ export default function AccountPage() {
 						{me.isAdmin && (
 							<Button variant="outline" asChild>
 								<Link to="/admin">
-									<Settings className="size-4" aria-hidden /> {t("Manage mailboxes")}
+									<Settings className="size-4" aria-hidden /> {t("Administration")}
 								</Link>
 							</Button>
 						)}
@@ -51,7 +51,7 @@ export default function AccountPage() {
 								onClick={(event) => {
 									// Clear saved mail and push first, then leave through Access.
 									event.preventDefault();
-									void signOut();
+									void signOut(me.authMethod === "access");
 								}}
 							>
 								<LogOut className="size-4" aria-hidden /> {t("Sign out")}
@@ -59,7 +59,7 @@ export default function AccountPage() {
 						</Button>
 					</div>
 					<p className="mt-3 text-xs text-muted-foreground">
-						{t("Sign-out uses Cloudflare Access. Local development has no Access session, so this link does nothing useful there.")}
+						{t("Sign out clears this browser's local session. Access sign-in remains available as an administrator fallback.")}
 					</p>
 				</section>
 				<section className="rounded-2xl bg-mail-surface p-5 shadow-xs">

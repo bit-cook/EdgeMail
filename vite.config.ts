@@ -1,6 +1,7 @@
 import { reactRouter } from "@react-router/dev/vite";
 import { cloudflare } from "@cloudflare/vite-plugin";
 import tailwindcss from "@tailwindcss/vite";
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
 
 /** `pnpm dev` signs you in without Cloudflare Access. .dev.vars overrides these. */
@@ -29,10 +30,15 @@ const e2eLimits = process.env.E2E
 export default defineConfig(({ command }) => ({
 	base: demo ? (process.env.DEMO_BASE ?? "/") : "/",
 	define: demo ? { "import.meta.env.VITE_DEMO": JSON.stringify("1") } : undefined,
+	// The sandbox blocks Vite's bulk cleanup of optimized dependency temp dirs.
+	// E2E serves modules directly instead of running the dependency optimizer.
+	optimizeDeps: process.env.E2E_NO_OPTIMIZE === "1" ? { noDiscovery: true, include: ["react", "react-dom", "zustand"] } : undefined,
 	plugins: [
 		!demo &&
 			cloudflare({
 				viteEnvironment: { name: "ssr" },
+				// The sandbox's local inspector proxy is unreliable; E2E does not need it.
+				inspectorPort: process.env.E2E ? false : undefined,
 				// The end-to-end tests run against their own, throwaway local state.
 				persistState: process.env.E2E ? { path: ".wrangler/e2e-state" } : true,
 				// …and need nothing remote (their AI provider is a local fake), so they run without a Cloudflare login.
@@ -53,5 +59,14 @@ export default defineConfig(({ command }) => ({
 	],
 	resolve: {
 		tsconfigPaths: true,
+		...(process.env.E2E_NO_OPTIMIZE === "1"
+			? {
+					alias: [
+						{ find: "@vercel/oidc", replacement: fileURLToPath(new URL("./e2e/stubs/vercel-oidc.ts", import.meta.url)) },
+						{ find: /^use-sync-external-store(?:\/.*)?$/, replacement: fileURLToPath(new URL("./e2e/stubs/use-sync-external-store.ts", import.meta.url)) },
+						{ find: /^throttleit$/, replacement: fileURLToPath(new URL("./e2e/stubs/throttleit.ts", import.meta.url)) },
+					],
+				}
+			: {}),
 	},
 }));

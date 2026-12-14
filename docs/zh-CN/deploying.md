@@ -77,17 +77,18 @@ wrangler secret put CLOUDFLARE_ACCOUNT_ID
 - `EVENTS_SETUP_TOKEN`：具有 Queues Write 和 Zone Read 权限的 Cloudflare API Token
 - `CLOUDFLARE_ACCOUNT_ID`：Cloudflare 帐号 ID
 
-## 4. 配置 Cloudflare Access
+## 4. 配置登录与 Cloudflare Access
 
 1. 在 Zero Trust → Access → Applications 创建 Self-hosted 应用。
 2. 入口域名填写邮箱访问域名，例如 `mail.example.com`。
-3. 添加允许访问的用户或邮箱策略。
+3. 添加允许访问的管理员用户或邮箱策略。
 4. 将 Application Audience 写入 `ACCESS_AUD`。
 5. 将团队域名写入 `ACCESS_TEAM_DOMAIN`。
+6. 将保护路径限制为 `/access` 和 `/access/*`。Access 登录回调会把已验证身份转换成本地会话。
 
-EdgeMail 的公开主页 `/` 不需要登录；`/mail`、`/api`、`/admin`、`/unified`、`/mcp`、`/internal` 受 Access 保护。
+邮箱帐号 + 密码登录不依赖 Access；注册必须使用管理员在 `/admin/users` 生成的邀请码。Access 保留为管理员兜底登录方式。公开主页、`/login`、`/register`、`/mail`、`/api`、`/admin` 等路径由 Worker 的本地会话校验保护。
 
-如果启用 Open Tracking，需要为 `/t/*` 和 `/c/*` 添加 Access Bypass 策略。
+由于 Access 只保护 `/access/*`，Open Tracking 的 `/t/*` 和 `/c/*` 天然公开；如果改为保护整个域名，才需要为它们添加 Access Bypass 策略。
 
 ## 5. 配置邮件域名
 
@@ -106,7 +107,7 @@ EdgeMail 的公开主页 `/` 不需要登录；`/mail`、`/api`、`/admin`、`/u
 
 ### 添加邮箱
 
-部署后访问 `/admin`：
+部署后先通过 Access 兜底登录，在 `/admin/users` 创建本地管理员帐号或生成邀请码，然后访问 `/admin/mailboxes`：
 
 1. 添加域名。
 2. 添加邮箱。
@@ -134,7 +135,7 @@ pnpm run deploy
 ## 7. 数据库迁移
 
 - Mailbox Durable Object 当前迁移版本为 v33。
-- Registry Durable Object 当前迁移版本为 v17。
+- Registry Durable Object 当前迁移版本为 v18（本地帐号、会话与邀请码）。
 - 数据库变更为前向兼容，并在首次访问时自动应用。
 - 不支持降级。需要回滚时请从备份恢复。
 
@@ -163,7 +164,6 @@ pnpm run deploy
 3. 在 Resend 验证发信域名，按提示添加 SPF / DKIM 记录。
 4. 收信时，将域名的 MX 记录指向 Resend。若根域名已用于其他收信服务，建议使用子域名。
 5. Full access Key 会自动创建 `email.received` Webhook；发送专用 Key 仍可发信，但收信需要 Full access Key。
-6. 如果入口受 Cloudflare Access 保护，请为 `/internal/resend/inbound` 添加 Bypass 策略；该路由仍会校验 Resend / Svix 签名和用户配置。
 
 Resend API Key 加密保存，不会返回浏览器。Webhook 地址为：
 

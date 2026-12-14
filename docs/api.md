@@ -4,6 +4,18 @@ Every `/api/mailboxes/:id` route requires access to that mailbox. A **viewer** (
 
 Every response, including errors, carries `X-Request-Id`. Give an operator that value when a request fails; the Worker's structured error log uses the same ID.
 
+## Authentication
+
+| Method | Path | Who |
+|---|---|---|
+| POST | `/auth/login` `{email, password}` | public; sets the HttpOnly `cfw_session` cookie |
+| POST | `/auth/register` `{email, password, displayName?, code}` | public, but only with a valid unused invitation; sets a session |
+| POST | `/auth/logout` `{access?}` | public; destroys the local session, optionally returning the Access logout URL |
+| GET | `/access/login` | Cloudflare Access protected; redirects to the callback |
+| GET | `/access/callback` | Cloudflare Access protected; exchanges the verified identity for a local session |
+
+## Mailbox and administration API
+
 | Method | Path | Who |
 |---|---|---|
 | GET | `/api/health` | anyone; `{ok, version, checks}` |
@@ -24,9 +36,15 @@ Every response, including errors, carries `X-Request-Id`. Give an operator that 
 | GET | `/api/admin/jobs` | admin: bounded counts and newest failures for backups, imports, webhooks and the outbox |
 | GET | `/api/admin/events` | admin: whether the optional Email Service event setup is configured, the queue, and its subscriptions |
 | POST | `/api/admin/events/subscribe` | admin: create or update one Email Service event subscription per sending domain (needs `EVENTS_SETUP_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`) |
-| GET | `/api/admin/users` | admin: everyone the directory knows (mailboxes and roles, `isAdmin`, `bootstrapAdmin`, token count and last use) |
+| GET | `/api/admin/users` | admin: everyone the directory knows (mailboxes and roles, `isAdmin`, `bootstrapAdmin`, local account status, token count and last use) |
+| POST | `/api/admin/users` `{email, displayName?, password, isAdmin?}` | admin: creates a local account; `password` is required for email sign-in |
+| PATCH | `/api/admin/users/:email` `{displayName?, password?, status?, isAdmin?}` | admin: updates the local account; a password reset revokes existing sessions and disabling an account removes its sessions |
+| DELETE | `/api/admin/users/:email` | admin: removes the local login; mailbox memberships remain |
 | POST | `/api/admin/users/:email/admin` | admin: grants administrator access through the registry; an `ADMIN_EMAILS` entry is already an admin |
 | DELETE | `/api/admin/users/:email/admin` | admin: revokes a registry administrator; an `ADMIN_EMAILS` entry cannot be revoked here |
+| GET | `/api/admin/invites` | admin: invitation metadata, never the code |
+| POST | `/api/admin/invites` `{email?, expiresInDays?}` | admin: creates a single-use invitation; the code is returned once |
+| DELETE | `/api/admin/invites/:id` | admin: revokes an unused invitation |
 | GET | `/api/admin/domains/health` | admin: per-domain setup checks (mailbox count, aliases, catch-all, whether mail has actually arrived or been sent) |
 | PUT | `/api/admin/domains/:domain/catch-all` `{mailboxId \| null}` | admin (the mailbox must be on that domain) |
 | GET/POST | `/api/admin/aliases[?mailboxId=]` `{address, mailboxId, displayName?}` | admin (aliases on a served domain; the address must not be a mailbox or another alias) |

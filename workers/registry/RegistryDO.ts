@@ -11,6 +11,8 @@ import type {
 	BackupWebhook,
 	DirectoryUser,
 	Domain,
+	Invite,
+	LocalUserAccount,
 	Mailbox,
 	MailboxAccess,
 	MailboxBackup,
@@ -65,6 +67,7 @@ import {
 	deletedMailboxes,
 	domains,
 	eventStreams,
+	invites,
 	mailboxBackups,
 	mailboxes,
 	mailboxMembers,
@@ -75,6 +78,8 @@ import {
 	updateCache,
 	userExtensions,
 	userFlags,
+	userSessions,
+	users,
 	webhookDeliveries,
 	webhookEndpoints,
 } from "./schema";
@@ -902,10 +907,11 @@ export class RegistryDO extends DurableObject<Env> {
 		return row ? ok(null) : { ok: false, code: "not_found", message: "Administrator not found" };
 	}
 
-	/** Everyone with a mailbox role, an admin entry, an API token or a user setting. */
+	/** Everyone with a local account, mailbox role, admin entry, API token or user setting. */
 	async directoryUsers(): Promise<DirectoryUser[]> {
 		const bootstrap = adminEmails(this.env);
 		const adminRows = new Set(this.db.select({ email: admins.email }).from(admins).all().map((row) => row.email));
+		const localUsers = new Map(this.db.select().from(users).all().map((row) => [row.email, row]));
 		const members = this.db
 			.select({
 				email: mailboxMembers.userEmail,
@@ -926,6 +932,7 @@ export class RegistryDO extends DurableObject<Env> {
 		const emails = new Set<string>([
 			...bootstrap,
 			...adminRows,
+			...localUsers.keys(),
 			...members.map((row) => row.email),
 			...tokenRows.map((row) => row.email),
 			...extensionUsers.map((row) => row.email),
@@ -936,16 +943,123 @@ export class RegistryDO extends DurableObject<Env> {
 				const roles = members.filter((row) => row.email === email);
 				const tokens = tokenRows.filter((row) => row.email === email && row.revokedAt === null);
 				const lastUsed = tokens.reduce<number | null>((max, row) => (row.lastUsedAt && (!max || row.lastUsedAt > max) ? row.lastUsedAt : max), null);
+				const local = localUsers.get(email);
 				return {
 					email,
 					isAdmin: bootstrap.has(email) || adminRows.has(email),
 					bootstrapAdmin: bootstrap.has(email),
+					localAccount: local ? toLocalUserAccount(local) : null,
 					mailboxes: roles.map((row) => ({ id: row.id, address: row.address, displayName: row.displayName, role: row.role })),
 					tokenCount: tokens.length,
 					lastTokenUsedAt: lastUsed,
 				};
 			})
 			.sort((a, b) => a.email.localeCompare(b.email));
+	}
+
+	// ---- Local accounts and browser sessions ---------------------------------
+
+	/** Creates the local account row used by Access callbacks and password management. */
+	async ensureUser(rawEmail: string, displayName = ""): Promise<typeof users.$inferSelect> {
+		const email = normalizeAddress(rawEmail);
+		const now = Date.now();
+		this.db.insert(users).values({ email, displayName, status: "active", createdAt: now, updatedAt: now }).onConflictDoNothing().run();
+		return this.db.select().from(users).where(eq(users.email, email)).get()!;
+	}
+
+	async getUser(rawEmail: string): Promise<typeof users.$inferSelect | null> {
+		return this.db.select().from(users).where(eq(users.email, normalizeAddress(rawEmail))).get() ?? null;
+	}
+
+	async setUserPassword(rawEmail: string, passwordHash: string): Promise<typeof users.$inferSelect | null> {
+		const email = normalizeAddress(rawEmail);
+		const row = this.db.update(users).set({ passwordHash, updatedAt: Date.now() }).where(eq(users.email, email)).returning().get();
+		return row ?? null;
+	}
+
+	async setUserProfile(rawEmail: string, input: { displayName?: string; status?: "active" | "disabled" }): Promise<typeof users.$inferSelect | null> {
+		const email = normalizeAddress(rawEmail);
+		const patch: { displayName?: string; status?: "active" | "disabled"; updatedAt: number } = { updatedAt: Date.now() };
+		if (input.displayName !== undefined) patch.displayName = input.displayName;
+		if (input.status !== undefined) patch.status = input.status;
+		const row = this.db.update(users).set(patch).where(eq(users.email, email)).returning().get();
+		return row ?? null;
+	}
+
+	async recordUserLogin(rawEmail: string): Promise<void> {
+		const now = Date.now();
+		this.db.update(users).set({ lastLoginAt: now, updatedAt: now }).where(eq(users.email, normalizeAddress(rawEmail))).run();
+	}
+
+	/** Removes only the local sign-in account; mailbox memberships remain directory facts. */
+	async deleteUser(rawEmail: string): Promise<boolean> {
+		const email = normalizeAddress(rawEmail);
+		return this.ctx.storage.transactionSync(() => {
+			this.db.delete(userSessions).where(eq(userSessions.userEmail, email)).run();
+			return this.db.delete(users).where(eq(users.email, email)).returning().get() !== undefined;
+		});
+	}
+
+	async createUserSession(input: { id: string; userEmail: string; expiresAt: number; userAgent: string | null; ip: string | null }): Promise<void> {
+		const now = Date.now();
+		this.db.delete(userSessions).where(lt(userSessions.expiresAt, now)).run();
+		this.db.insert(userSessions).values({
+			id: input.id,
+			userEmail: normalizeAddress(input.userEmail),
+			createdAt: now,
+			lastSeenAt: now,
+			expiresAt: input.expiresAt,
+			userAgent: input.userAgent,
+			ip: input.ip,
+		}).run();
+	}
+
+	async getUserSession(id: string): Promise<typeof userSessions.$inferSelect | null> {
+		return this.db.select().from(userSessions).where(eq(userSessions.id, id)).get() ?? null;
+	}
+
+	async touchUserSession(id: string, lastSeenAt: number): Promise<void> {
+		this.db.update(userSessions).set({ lastSeenAt }).where(eq(userSessions.id, id)).run();
+	}
+
+	async deleteUserSession(id: string): Promise<void> {
+		this.db.delete(userSessions).where(eq(userSessions.id, id)).run();
+	}
+
+	async deleteUserSessions(rawEmail: string): Promise<void> {
+		this.db.delete(userSessions).where(eq(userSessions.userEmail, normalizeAddress(rawEmail))).run();
+	}
+
+	async createInvite(input: { codeHash: string; email: string | null; createdBy: string; expiresAt: number }): Promise<Invite> {
+		const row = this.db.insert(invites).values({
+			id: crypto.randomUUID(),
+			codeHash: input.codeHash,
+			email: input.email,
+			createdBy: normalizeAddress(input.createdBy),
+			createdAt: Date.now(),
+			expiresAt: input.expiresAt,
+		}).returning().get();
+		return toInvite(row);
+	}
+
+	async listInvites(): Promise<Invite[]> {
+		return this.db.select().from(invites).orderBy(desc(invites.createdAt)).limit(200).all().map(toInvite);
+	}
+
+	async revokeInvite(id: string): Promise<boolean> {
+		return this.db.update(invites).set({ revokedAt: Date.now() }).where(eq(invites.id, id)).returning().get() !== undefined;
+	}
+
+	/** Atomically marks a valid invitation used. Email restrictions are enforced here. */
+	async consumeInvite(codeHash: string, rawEmail: string): Promise<Invite | null> {
+		const email = normalizeAddress(rawEmail);
+		return this.ctx.storage.transactionSync(() => {
+			const row = this.db.select().from(invites).where(eq(invites.codeHash, codeHash)).get();
+			if (!row || row.revokedAt !== null || row.usedAt !== null || row.expiresAt <= Date.now()) return null;
+			if (row.email && row.email !== email) return null;
+			const used = this.db.update(invites).set({ usedAt: Date.now(), usedBy: email }).where(eq(invites.id, row.id)).returning().get();
+			return used ? toInvite(used) : null;
+		});
 	}
 
 	/** Which mailbox owns this exact address, if any. Aliases are not mailboxes; see `resolveRecipient`. */
@@ -2289,6 +2403,30 @@ function toMailbox(
 	aliasNames: Record<string, string> = {},
 ): Mailbox {
 	return { ...row, aliases: [...aliases].sort(), aliasNames };
+}
+
+function toLocalUserAccount(row: typeof users.$inferSelect): LocalUserAccount {
+	return {
+		displayName: row.displayName,
+		status: row.status,
+		hasPassword: row.passwordHash !== null,
+		createdAt: row.createdAt,
+		updatedAt: row.updatedAt,
+		lastLoginAt: row.lastLoginAt,
+	};
+}
+
+function toInvite(row: typeof invites.$inferSelect): Invite {
+	return {
+		id: row.id,
+		email: row.email,
+		createdBy: row.createdBy,
+		createdAt: row.createdAt,
+		expiresAt: row.expiresAt,
+		usedAt: row.usedAt,
+		usedBy: row.usedBy,
+		revokedAt: row.revokedAt,
+	};
 }
 
 function toApiToken(row: typeof apiTokens.$inferSelect): ApiToken {

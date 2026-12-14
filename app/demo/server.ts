@@ -1,5 +1,5 @@
 import type { UIMessage } from "ai";
-import type { AdminJobs, ApprovalStatus, DirectoryUsers, DomainHealth, ImportJob, MailboxBackup, MailboxBackupSettings, Me, UpdateInfo } from "../../shared/api";
+import type { AdminJobs, ApprovalStatus, DirectoryUsers, DomainHealth, ImportJob, Invite, LocalUserAccount, MailboxBackup, MailboxBackupSettings, Me, UpdateInfo } from "../../shared/api";
 import { ADDRESS_BOOK_LIMITS, DEFAULT_MAILBOX_BACKUP_SETTINGS } from "../../shared/api";
 import { normalizeAddress } from "../../shared/address";
 import {
@@ -43,6 +43,8 @@ export function createDemoServer(world: DemoWorld) {
 	let demoBackupSettings: MailboxBackupSettings = { ...DEFAULT_MAILBOX_BACKUP_SETTINGS };
 	/** Extra registry admins granted in the demo, beside the signed-in admin. */
 	const demoAdmins = new Set<string>();
+	const demoUsers = new Map<string, LocalUserAccount & { passwordHash: string | null }>();
+	const demoInvites = new Map<string, Invite & { code: string }>();
 	const demoBackupList = (id: string): MailboxBackup[] => {
 		let list = demoBackups.get(id);
 		if (!list) {
@@ -67,7 +69,7 @@ export function createDemoServer(world: DemoWorld) {
 	};
 
 	on("GET", "/health", () => ({ ok: true }));
-	on("GET", "/me", (): Me => ({ email: world.user.email, isAdmin: true, mailboxes: world.accessible() }));
+	on("GET", "/me", (): Me => ({ email: world.user.email, isAdmin: true, authMethod: "dev", mailboxes: world.accessible() }));
 	on("GET", "/unified/threads", ({ url }) => {
 		const label = url.searchParams.get("label") ?? "INBOX";
 		const query = url.searchParams.get("q") ?? "";
@@ -256,28 +258,83 @@ export function createDemoServer(world: DemoWorld) {
 	on("GET", "/admin/users", (): DirectoryUsers => {
 		const users = new Map<string, DirectoryUsers["users"][number]>();
 		const add = (email: string, role?: "owner" | "member" | "viewer", mailbox?: { id: string; address: string; displayName: string }) => {
-			let row = users.get(email);
-			if (!row) {
-				row = {
-					email,
-					isAdmin: email === world.user.email.toLowerCase() || demoAdmins.has(email),
-					bootstrapAdmin: email === world.user.email.toLowerCase(),
-					mailboxes: [],
-					tokenCount: email === world.user.email.toLowerCase() ? world.listTokens().filter((token) => !token.revokedAt).length : 0,
-					lastTokenUsedAt: null,
-				};
-				users.set(email, row);
+			const existing = users.get(email);
+			if (existing) {
+				if (role && mailbox && !existing.mailboxes.some((m) => m.id === mailbox.id)) existing.mailboxes.push({ ...mailbox, role });
+				return;
 			}
-			if (role && mailbox && !row.mailboxes.some((m) => m.id === mailbox.id)) {
-				row.mailboxes.push({ ...mailbox, role });
-			}
+			const local = demoUsers.get(email);
+			const created: DirectoryUsers["users"][number] = {
+				email,
+				isAdmin: email === world.user.email.toLowerCase() || demoAdmins.has(email),
+				bootstrapAdmin: email === world.user.email.toLowerCase(),
+				localAccount: local ? {
+					displayName: local.displayName,
+					status: local.status,
+					hasPassword: local.passwordHash !== null,
+					createdAt: local.createdAt,
+					updatedAt: local.updatedAt,
+					lastLoginAt: local.lastLoginAt,
+				} : null,
+				mailboxes: role && mailbox ? [{ ...mailbox, role }] : [],
+				tokenCount: email === world.user.email.toLowerCase() ? world.listTokens().filter((token) => !token.revokedAt).length : 0,
+				lastTokenUsedAt: null,
+			};
+			users.set(email, created);
 		};
 		for (const mailbox of world.accessible()) {
 			add(world.user.email, "owner", mailbox);
 			for (const member of world.listMembers(mailbox.id)) add(member.userEmail, member.role, mailbox);
 		}
 		for (const email of demoAdmins) add(email);
+		for (const email of demoUsers.keys()) add(email);
 		return { users: [...users.values()].sort((a, b) => a.email.localeCompare(b.email)) };
+	});
+	on("POST", "/admin/users", async ({ body }) => {
+		const input = await body() as { email: string; displayName?: string; password?: string; isAdmin?: boolean };
+		const email = normalizeAddress(input.email);
+		if (demoUsers.has(email)) throw new HttpError(409, "A local account already exists for this email");
+		const now = Date.now();
+		demoUsers.set(email, { displayName: input.displayName ?? "", status: "active", hasPassword: !!input.password, createdAt: now, updatedAt: now, lastLoginAt: null, passwordHash: input.password ?? null });
+		if (input.isAdmin) demoAdmins.add(email);
+		return { email };
+	}, 201);
+	on("PATCH", "/admin/users/:email", async ({ params, body }) => {
+		const email = decodeURIComponent(params[0]!).toLowerCase();
+		const input = await body() as { displayName?: string; password?: string; status?: "active" | "disabled"; isAdmin?: boolean };
+		const now = Date.now();
+		const existing = demoUsers.get(email) ?? { displayName: "", status: "active" as const, hasPassword: false, createdAt: now, updatedAt: now, lastLoginAt: null, passwordHash: null };
+		demoUsers.set(email, {
+			...existing,
+			displayName: input.displayName ?? existing.displayName,
+			status: input.status ?? existing.status,
+			hasPassword: input.password ? true : existing.hasPassword,
+			passwordHash: input.password ?? existing.passwordHash,
+			updatedAt: now,
+		});
+		if (input.isAdmin === true) demoAdmins.add(email);
+		if (input.isAdmin === false) demoAdmins.delete(email);
+		return { ok: true };
+	});
+	on("DELETE", "/admin/users/:email", ({ params }) => {
+		const email = decodeURIComponent(params[0]!).toLowerCase();
+		if (!demoUsers.delete(email)) throw new HttpError(404, "Local account not found");
+		if (email !== world.user.email.toLowerCase()) demoAdmins.delete(email);
+	});
+	on("GET", "/admin/invites", () => [...demoInvites.values()].map(({ code: _code, ...invite }) => invite).sort((a, b) => b.createdAt - a.createdAt));
+	on("POST", "/admin/invites", async ({ body }) => {
+		const input = await body() as { email?: string; expiresInDays?: number };
+		const code = `INV-${crypto.randomUUID().replaceAll("-", "").slice(0, 16).toUpperCase()}`;
+		const now = Date.now();
+		const invite: Invite & { code: string } = { id: crypto.randomUUID(), code, email: input.email ? normalizeAddress(input.email) : null, createdBy: world.user.email, createdAt: now, expiresAt: now + (input.expiresInDays ?? 7) * 86_400_000, usedAt: null, usedBy: null, revokedAt: null };
+		demoInvites.set(invite.id, invite);
+		const { code: shown, ...publicInvite } = invite;
+		return { code: shown, invite: publicInvite };
+	}, 201);
+	on("DELETE", "/admin/invites/:id", ({ params }) => {
+		const invite = demoInvites.get(decodeURIComponent(params[0]!));
+		if (!invite) throw new HttpError(404, "Invitation not found");
+		invite.revokedAt = Date.now();
 	});
 	on("POST", "/admin/users/:email/admin", ({ params }) => {
 		const email = decodeURIComponent(params[0]!).toLowerCase();

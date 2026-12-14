@@ -27,7 +27,7 @@ EdgeMail 是一个完全运行在你自己的 Cloudflare 帐号上的自托管�
 - **多用户、多域名**：管理员可添加域名、邮箱并授予成员权限；用户可作为所有者、成员或只读查看者打开被授权的邮箱
 - **别名与个人身份**：邮箱可通过别名收信；每个人可拥有自己的签名、别名 Reply-To 和默认发件人
 - **默认收集邮箱**：域名可将未知地址的邮件转入指定邮箱
-- **安全登录**：使用 [Cloudflare Access](https://developers.cloudflare.com/cloudflare-one/policies/access/)，Worker 自行验证每个请求的 Access 令牌并执行邮箱权限校验
+- **安全登录**：支持邮箱帐号 + 密码登录，注册必须使用管理员邀请码；Cloudflare Access 仅保护登录回调，作为管理员兜底登录方式
 - **单入口、多邮件域**：一次部署只使用一个入口域名，管理员可按需添加多个邮件域名
 
 > 请按照[中文部署文档](docs/zh-CN/deploying.md)部署。Deploy 按钮可以创建基础资源，但域名、Access 策略和邮件路由仍需操作者完成。
@@ -43,14 +43,15 @@ Deploy 按钮会创建 Worker、R2、Durable Object 和投递事件队列，应�
 | Durable Object 与数据库迁移 | 是 |
 | `edgemail-email-events` 及死信队列 | 是 |
 | 每小时备份 Cron | 是 |
-| Cloudflare Access 应用与策略 | 否。需手动创建并设置 `ACCESS_TEAM_DOMAIN`、`ACCESS_AUD` |
+| Cloudflare Access 应用与策略 | 否。仅保护 `/access` 和 `/access/*`，并设置 `ACCESS_TEAM_DOMAIN`、`ACCESS_AUD` |
 | 管理员列表 | 部署时设置 `ADMIN_EMAILS` |
 | 加密与跟踪密钥 | 部署时请求 `ENCRYPTION_KEY`；`TRACKING_SECRET` 可选 |
 | Email Routing 与 MX / Catch-all | 否。需为域名启用并指向 Worker |
 | Email Service 开通 | 否。需为每个发信域名单独开通 |
-| 首个域名与邮箱 | 否。在 `/admin` 中添加 |
+| 首个域名与邮箱 | 否。在 `/admin/mailboxes` 中添加 |
+| 本地帐号与邀请码 | 否。管理员在 `/admin/users` 创建 |
 | 服务商投递事件 | 可选。设置 `EVENTS_SETUP_TOKEN` 和 `CLOUDFLARE_ACCOUNT_ID` 后在 `/admin` 开启 |
-| Open Tracking Access 绕过 | 可选。为 `/t/*` 和 `/c/*` 添加绕过策略 |
+| Open Tracking Access 绕过 | 推荐配置下不需要；若保护整个域名，才为 `/t/*` 和 `/c/*` 添加绕过策略 |
 
 部署后打开 `/admin`，“设置”检查清单会显示剩余步骤，以及真实邮件是否已经收 / 发。完整流程见[中文部署文档](docs/zh-CN/deploying.md)。
 
@@ -112,7 +113,7 @@ pnpm dev
 - Node.js 24 及以上，pnpm 12 及以上；`.nvmrc` 固定 Node 24
 - Cloudflare 帐号，并将域名 DNS 托管在 Cloudflare
 - 每个邮件域名都启用 Email Routing 和 Email Service
-- 除本地开发外，登录需要 Cloudflare Access
+- 除本地开发外，注册必须使用管理员生成的邀请码；密码登录不依赖 Cloudflare Access
 
 小型或评估部署可从 Workers Free 开始。Free 计划只能发往已验证目标地址；向任意收件人发信需要 Workers Paid。完整费用表见[中文部署文档](docs/zh-CN/deploying.md#计划与费用)。
 
