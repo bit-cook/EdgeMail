@@ -24,6 +24,7 @@ update. Use it sparingly: an advisory is the reason someone updates on a Sunday.
 ### Reliability and maintenance
 
 - Fix AI error toasts, contact composer recipients, settings labels and forwarding, scheduled-message opening and conversation priority toggles.
+- Refine the public landing, sign-in and registration pages with a shared card layout, larger type, aligned buttons and coordinated light/dark styling.
 - Synchronize upstream GitHub Actions, CodeQL and dependency maintenance through `cfw-mailbox` main commit `8d0502a`.
 
 ## [1.0.1] - 2026-12-13
