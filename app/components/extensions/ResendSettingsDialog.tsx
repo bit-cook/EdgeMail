@@ -20,7 +20,7 @@ export function ResendSettingsDialog({ open, onOpenChange }: { open: boolean; on
 				<DialogHeader>
 					<DialogTitle>{t("Resend")}</DialogTitle>
 					<DialogDescription>
-						{t("Send and receive mail through Resend with your own API key. Settings are yours alone and apply in every mailbox you open.")}
+						{t("Send outgoing mail through Resend with your own API key. Incoming mail stays on Cloudflare Email Routing by default.")}
 					</DialogDescription>
 				</DialogHeader>
 				{data ? <ResendForm key={String(open)} saved={data} onDone={() => onOpenChange(false)} /> : <Loader2 className="mx-auto my-8 animate-spin text-muted-foreground" />}

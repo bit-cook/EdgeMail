@@ -1755,11 +1755,11 @@ const zh: Record<string, string> = {
 	"Couldn't copy to the clipboard.": "无法复制到剪贴板。",
 
 	// Resend extension
-	"Send and receive mail through Resend with your own API key. Settings are yours alone and apply in every mailbox you open.": "使用你自己的 Resend API Key 收发邮件。设置属于你个人，并应用于你打开的所有邮箱。",
+	"Send outgoing mail through Resend with your own API key. Incoming mail stays on Cloudflare Email Routing by default.": "使用你自己的 Resend API Key 发信。收信默认继续走 Cloudflare Email Routing。",
 	"Resend settings saved.": "Resend 设置已保存。",
 	"Resend configuration removed.": "Resend 配置已移除。",
 	"An administrator must set ENCRYPTION_KEY before API keys can be stored.": "管理员必须先设置 ENCRYPTION_KEY，才能保存 API Key。",
-	"Send and receive mail through Resend with your own API key.": "使用你自己的 Resend API Key 收发邮件。",
+	"Send outgoing mail through Resend; receiving stays on Cloudflare by default.": "使用 Resend 发信；收信默认继续走 Cloudflare。",
 
 };
 

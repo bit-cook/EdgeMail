@@ -72,12 +72,13 @@
 
 ## Resend
 
-使用你自己的 Resend API Key 收发邮件：
+默认收信走 Cloudflare Email Routing，Resend 用于发信：
 
 - 启用后，发信优先使用 Resend。
-- Full access Key 会自动创建 `email.received` 收件 Webhook。
+- Full access Key 会自动创建可选的 `email.received` 收件 Webhook；不配置 MX 时收信仍由 Cloudflare 处理。
 - API Key 加密保存，设置按用户同步。
-- 收信仍需在 Resend 验证域名并配置 MX 记录。
+- 管理员可设置全局 `RESEND_API_KEY` 作为默认发信密钥，并用 `RESEND_DOMAINS` 限制只在 Resend 已验证域名生效；未命中时自动回退 Cloudflare Email Service。
+- 全局默认密钥只用于发信，不改变 Cloudflare 收信路由。
 
 ## Language
 

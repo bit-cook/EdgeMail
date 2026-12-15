@@ -38,7 +38,7 @@ export const EXTENSIONS = {
 	},
 	resend: {
 		name: "Resend",
-		description: "Send and receive mail through Resend with your own API key.",
+		description: "Send outgoing mail through Resend; receiving stays on Cloudflare by default.",
 	},
 } as const satisfies Record<string, { name: string; description: string }>;
 

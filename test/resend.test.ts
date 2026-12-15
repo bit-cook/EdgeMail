@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ensureResendWebhook, sendResendEmail, validateResendApiKey, verifyResendWebhook } from "../workers/email/resend";
+import { defaultResendTransport } from "../workers/email/outbound";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -13,6 +14,28 @@ async function signature(secret: string, id: string, timestamp: string, payload:
 	return btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(`${id}.${timestamp}.${payload}`)))));
 }
 
+describe("default Resend transport", () => {
+	it("is disabled without an installation-wide key", () => {
+		expect(defaultResendTransport({} as Env, { name: "", address: "admin@example.com" })).toBeNull();
+	});
+
+	it("uses the default key for allowed domains and their subdomains", () => {
+		const env = { RESEND_API_KEY: "re_default", RESEND_DOMAINS: "example.com", RESEND_FROM_EMAIL: "mail@example.com" } as unknown as Env;
+		expect(defaultResendTransport(env, { name: "", address: "admin@example.com" })).toEqual({ apiKey: "re_default", fromEmail: "mail@example.com" });
+		expect(defaultResendTransport(env, { name: "", address: "admin@mail.example.com" })).toEqual({ apiKey: "re_default", fromEmail: "mail@example.com" });
+	});
+
+	it("keeps Cloudflare for domains that are not verified in Resend", () => {
+		const env = { RESEND_API_KEY: "re_default", RESEND_DOMAINS: "example.com" } as unknown as Env;
+		expect(defaultResendTransport(env, { name: "", address: "admin@other.example" })).toBeNull();
+	});
+
+	it("allows every domain when no allowlist is configured", () => {
+		const env = { RESEND_API_KEY: "re_default" } as unknown as Env;
+		expect(defaultResendTransport(env, { name: "", address: "admin@other.example" })).toEqual({ apiKey: "re_default", fromEmail: null });
+	});
+});
+
 describe("Resend transport", () => {
 	it("sends a Resend payload with base64 attachments and a stable Message-ID", async () => {
 		const calls: { url: string; init?: RequestInit }[] = [];
@@ -24,7 +47,7 @@ describe("Resend transport", () => {
 			"re_test",
 			{
 				from: { name: "EdgeMail", email: "admin@example.com" },
-				to: ["alice@example.com"],
+				to: ["person@example.com"],
 				cc: [],
 				bcc: [],
 				subject: "Hello",
@@ -40,7 +63,7 @@ describe("Resend transport", () => {
 		expect(calls[0]!.url).toBe("https://api.resend.com/emails");
 		const body = JSON.parse(String(calls[0]!.init?.body)) as Record<string, unknown>;
 		expect(body.from).toBe("mail@example.com");
-		expect(body.to).toEqual(["alice@example.com"]);
+		expect(body.to).toEqual(["person@example.com"]);
 		expect(body.headers).toMatchObject({ "In-Reply-To": "<parent@example.com>", "Message-ID": result.messageId });
 		expect(body.attachments).toEqual([{ filename: "note.txt", content: "aGk=", content_type: "text/plain", disposition: "attachment" }]);
 	});

@@ -1,4 +1,5 @@
 import type { EmailAddress } from "../../shared/api";
+import { addressInDomains } from "../../shared/address";
 import { isTrackableLink } from "../../extensions/tracking/click";
 import { buildMime } from "./mime";
 import { ResendError, sendResendEmail } from "./resend";
@@ -31,6 +32,19 @@ export interface OutgoingMessage {
 export interface ResendTransportConfig {
 	apiKey: string;
 	fromEmail?: string | null;
+}
+
+/**
+ * Optional installation-wide Resend default. It is used only when neither the
+ * user nor the mailbox has its own Resend configuration. `RESEND_DOMAINS`
+ * limits the default to domains verified in Resend; other domains keep using
+ * Cloudflare Email Service. Receiving is deliberately unaffected.
+ */
+export function defaultResendTransport(env: Env, from: EmailAddress): ResendTransportConfig | null {
+	const apiKey = env.RESEND_API_KEY?.trim();
+	if (!apiKey) return null;
+	if (env.RESEND_DOMAINS && !addressInDomains(from.address, env.RESEND_DOMAINS)) return null;
+	return { apiKey, fromEmail: env.RESEND_FROM_EMAIL?.trim() || null };
 }
 
 /** Indirection so tests can capture what would be sent. */

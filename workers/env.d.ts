@@ -12,6 +12,12 @@ interface CfwMailboxSecrets {
 	TRACKING_SECRET: string;
 	/** Optional public origin for tracking pixels. Defaults to the origin of the send request. */
 	APP_ORIGIN?: string;
+	/** Optional installation-wide Resend key used only for outgoing mail. */
+	RESEND_API_KEY?: string;
+	/** Optional From override for the installation-wide Resend sender. */
+	RESEND_FROM_EMAIL?: string;
+	/** Comma-separated domains allowed to use the installation-wide Resend sender. */
+	RESEND_DOMAINS?: string;
 	/** Comma-separated domains whose new messages start with Open Tracking on (e.g. school.example). */
 	TRACK_BY_DEFAULT_DOMAINS: string;
 	/** Legacy shared bearer token for the MCP endpoint (`/mcp`); API tokens are preferred. */

@@ -69,7 +69,7 @@ import type {
 	ThreadSummary,
 } from "../../shared/api";
 import type { MimeSource } from "../email/mime";
-import { buildEmail, buildRawMime, describeSendError, normalizeMessageId, type OutgoingMessage, referencesHeader, transport } from "../email/outbound";
+import { buildEmail, buildRawMime, defaultResendTransport, describeSendError, normalizeMessageId, type OutgoingMessage, referencesHeader, transport } from "../email/outbound";
 import { htmlToText, isReplySubject, makeSnippet, normalizeSubject, parseMessage, type ParsedMessage } from "../email/parse";
 import {
 	emailEntryName,
@@ -4570,7 +4570,7 @@ export class MailboxDO extends DurableObject<Env> {
 					.toArray()
 					.map((a) => ({ filename: a.filename, mimeType: a.mime_type, disposition: a.disposition, contentId: a.content_id, r2Key: a.r2_key })),
 			};
-			const resend = row.queued_by ? await getResendConfig(this.env, row.queued_by) : await this.getResendCredentials();
+			const resend = (row.queued_by ? await getResendConfig(this.env, row.queued_by) : await this.getResendCredentials()) ?? defaultResendTransport(this.env, outgoing.from);
 			const { messageId } = await transport.send(this.env, await buildEmail(this.env, outgoing), resend);
 
 			const now = Date.now();
@@ -5684,7 +5684,7 @@ export class MailboxDO extends DurableObject<Env> {
 			.map((r) => ({ id: r.id, kind: r.kind, value: r.value, createdAt: r.created_at }));
 	}
 
-	/** Blocks one address (`alice@example.com`) or a whole domain (`example.com` or `@example.com`). */
+	/** Blocks one address (`person@example.com`) or a whole domain (`example.com` or `@example.com`). */
 	async blockSender(raw: string): Promise<Result<BlockedSender>> {
 		const value = raw.trim().toLowerCase().replace(/^@/, "");
 		const kind: BlockedSender["kind"] = value.includes("@") ? "address" : "domain";
@@ -6177,7 +6177,7 @@ export class MailboxDO extends DurableObject<Env> {
 			`<div class="gmail_quote"><p>${escape(headerText).replace(/\n/g, "<br>")}</p></div>` +
 			(html ?? `<pre>${escape(text)}</pre>`);
 		const forwardedText = `${headerText}\n${text}`.slice(0, TEXT_LIMIT);
-		const resend = await this.getResendCredentials();
+		const resend = (await this.getResendCredentials()) ?? defaultResendTransport(this.env, { name: own.displayName, address: own.address });
 
 		for (const target of [...new Set(targets)].slice(0, 5)) {
 			const address = normalizeAddress(target);
@@ -6271,9 +6271,9 @@ export class MailboxDO extends DurableObject<Env> {
 			if (refs) headers.References = refs;
 			// Record first: if sending throws halfway we'd rather miss a reply than send two.
 			this.sql.exec("INSERT OR REPLACE INTO vacation_replies (address, sent_at) VALUES (?, ?)", sender, now);
-			const resend = await this.getResendCredentials();
-			await transport.send(this.env, {
-				from: input.mailbox.name ? { name: input.mailbox.name, email: input.mailbox.address } : input.mailbox.address,
+		const resend = (await this.getResendCredentials()) ?? defaultResendTransport(this.env, { name: input.mailbox.name ?? "", address: input.mailbox.address });
+		await transport.send(this.env, {
+			from: input.mailbox.name ? { name: input.mailbox.name, email: input.mailbox.address } : input.mailbox.address,
 				to: sender,
 				subject: cleanSubject(vacation.subject.trim() || `Re: ${input.subject}`.trim()),
 				text: vacation.message,

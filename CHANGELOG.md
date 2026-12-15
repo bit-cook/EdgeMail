@@ -26,6 +26,7 @@ update. Use it sparingly: an advisory is the reason someone updates on a Sunday.
 - Fix AI error toasts, contact composer recipients, settings labels and forwarding, scheduled-message opening and conversation priority toggles.
 - Refine the public landing, sign-in and registration pages with a shared card layout, larger type, aligned buttons and coordinated light/dark styling.
 - Open the first readable conversation automatically in split view, refine the empty reading pane and slightly increase conversation row height.
+- Add an optional installation-wide Resend sender with a verified-domain allowlist; Cloudflare Email Routing remains the default inbound path.
 - Synchronize upstream GitHub Actions, CodeQL and dependency maintenance through `cfw-mailbox` main commit `8d0502a`.
 
 ## [1.0.1] - 2026-12-13
